@@ -24,33 +24,38 @@ Build scenarios from inputs that scale the global set, the final-answer subset, 
 
 ## 3. Test cases
 
-Written before the behavior. Each case is given / when / then.
+Written before the behavior. Each case is given / when / then. Cases are split into kinds, tested differently:
 
-### Average cases
+- **Game results (T):** the scenario completes and reports the match outcome.
+- **Invalid input (I):** the scenario returns `Invalid` with a reason, for an invalid config or an `InvalidFinalAnswer` from the client. No match outcome is reported.
+- **Precondition failures:** none. `validateConfig` rejects every invalid config before any module is called, so no `assert` can fail through `config`.
+- **Scale runs (R):** many scenarios at once.
 
-| # | Given | When | Then |
-|---|---|---|---|
-| S1 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns the correct collection | `runScenario` | Client is the only `Winner`; the match is over |
-| S2 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns 3 items that miss one correct item | `runScenario` | Client is `Eliminated`; the match continues with position 2 |
-| S3 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns 2 items | `runScenario` | `Invalid`: reason is the `InvalidFinalAnswer` (size differs from the correct collection); no match outcome |
-
-### Edge cases
+### 3.1 Game results
 
 | # | Given | When | Then |
 |---|---|---|---|
-| E1 | `globalSize 0` | `runScenario` | `Invalid`: the global set must have at least 2 items |
-| E2 | `globalSize 1`, `subsetSize 1` | `runScenario` | `Invalid`: the global set must have at least 2 items |
-| E3 | `globalSize 5`, `subsetSize 0` | `runScenario` | `Invalid`: the correct collection must not be empty |
-| E4 | `globalSize 5`, `subsetSize 6` | `runScenario` | `Invalid`: the subset must be smaller than the global set |
-| E5 | `globalSize 5`, `subsetSize 5` | `runScenario` | `Invalid`: the subset must be smaller than the global set |
-| E6 | `globalSize 5`, `subsetSize 2`, `playerCount 1` | `runScenario` | `Invalid`: at least 2 players are needed |
-| E7 | `globalSize 5`, `subsetSize 2`, `playerCount 2`, `clientAnswerFor` returns an empty list | `runScenario` | `Invalid`: reason is the `InvalidFinalAnswer` (empty answer); no match outcome |
-| E8 | `globalSize 5`, `subsetSize 2`, `playerCount 3`, `clientAnswerFor` returns a 2-item answer that misses one correct item, opponent picks come from `randomness` | `runScenario` | Client is `Eliminated`; the match ends with exactly one `Winner` (chosen by the opponents) |
-| E9 | `globalSize 5`, `subsetSize 2`, `playerCount 2`, `clientAnswerFor` returns a list with a duplicate | `runScenario` | `Invalid`: reason is the `InvalidFinalAnswer` (duplicate item); no match outcome |
-| E10 | `globalSize 5`, `subsetSize 2`, `playerCount 0` | `runScenario` | `Invalid`: at least 2 players are needed |
-| E11 | `globalSize 5`, `subsetSize 4`, `playerCount 2`, `clientAnswerFor` returns the correct collection | `runScenario` | Valid: client is `Winner` (largest allowed subset); position 2 stays `Active`; exactly one `Winner` |
+| T1 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns the correct collection | `runScenario` | Client is the only `Winner`; the match is over |
+| T2 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns 3 items that miss one correct item | `runScenario` | Client is `Eliminated`; the match continues with position 2 |
+| T3 | `globalSize 5`, `subsetSize 2`, `playerCount 3`, `clientAnswerFor` returns a 2-item answer that misses one correct item, opponent picks come from `randomness` | `runScenario` | Client is `Eliminated`; the match ends with exactly one `Winner` (chosen by the opponents) |
+| T4 | `globalSize 5`, `subsetSize 4`, `playerCount 2`, `clientAnswerFor` returns the correct collection | `runScenario` | Client is `Winner` (largest allowed subset); position 2 stays `Active`; exactly one `Winner` |
 
-### Scale runs
+### 3.2 Invalid input
+
+| # | Given | When | Then |
+|---|---|---|---|
+| I1 | `globalSize 0` | `runScenario` | `Invalid`: the global set must have at least 2 items |
+| I2 | `globalSize 1`, `subsetSize 1` | `runScenario` | `Invalid`: the global set must have at least 2 items |
+| I3 | `globalSize 5`, `subsetSize 0` | `runScenario` | `Invalid`: the correct collection must not be empty |
+| I4 | `globalSize 5`, `subsetSize 6` | `runScenario` | `Invalid`: the subset must be smaller than the global set |
+| I5 | `globalSize 5`, `subsetSize 5` | `runScenario` | `Invalid`: the subset must be smaller than the global set |
+| I6 | `globalSize 5`, `subsetSize 2`, `playerCount 1` | `runScenario` | `Invalid`: at least 2 players are needed |
+| I7 | `globalSize 5`, `subsetSize 2`, `playerCount 0` | `runScenario` | `Invalid`: at least 2 players are needed |
+| I8 | `globalSize 5`, `subsetSize 2`, `playerCount 2`, `clientAnswerFor` returns an empty list | `runScenario` | `Invalid`: reason is the `InvalidFinalAnswer` (empty answer); no match outcome |
+| I9 | `globalSize 5`, `subsetSize 2`, `playerCount 2`, `clientAnswerFor` returns a list with a duplicate | `runScenario` | `Invalid`: reason is the `InvalidFinalAnswer` (duplicate item); no match outcome |
+| I10 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns 2 items | `runScenario` | `Invalid`: reason is the `InvalidFinalAnswer` (size differs from the correct collection); no match outcome |
+
+### 3.3 Scale runs
 
 | # | Given | When | Then |
 |---|---|---|---|
@@ -117,6 +122,6 @@ function runScale(globalSizes, subsetSizes, playerCounts, clientAnswerFor, rando
 
 Notes:
 
-- `clientAnswerFor` receives the drawn correct collection, so a scenario can give the client the correct collection (S1, E11), a wrong one (S2, S3), or an invalid one (E7, E9).
+- `clientAnswerFor` receives the drawn correct collection, so a scenario can give the client the correct collection (T1, T4), a wrong one (T2, T3), or an invalid one (I8, I9, I10).
 - Invalid configs and invalid answers stay in the report with their reason, so edge cases remain visible.
 - The loop in `runScenario` ends because `turn-flow` ends the match when its one Winner exists.
