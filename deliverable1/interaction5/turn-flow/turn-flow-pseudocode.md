@@ -33,11 +33,10 @@ Written before the behavior. Each case is given / when / then. Cases are split i
 | F2 | match of 3 players, current is 1 | `playTurn` with a correct answer from position 1 | Position 1 is the only `Winner`; `isOver` is true |
 | F3 | match of 3 players, current is 1 | `playTurn` with a wrong answer | Position 1 is `Eliminated`; current becomes position 2 |
 | F4 | positions 1 eliminated, current is 2 | `advance` | Current becomes position 3 (order kept) |
-| F5 | current is position 3 (last), wrong answer, others eliminated | `playTurn` | Only position 3 is left `Active`: it is `Winner` automatically; `isOver` is true |
-| F6 | 3 players; the answers for positions 1 and 2 are wrong, position 2's comes from `pickRandomItems` with a fixed random source | `playTurn` twice | Position 3 is never asked to answer: it becomes `Winner` automatically after the second `playTurn`; the match is over with exactly one `Winner` |
-| F7 | 2 players, position 1 wrong | `playTurn` | Position 1 `Eliminated`; position 2 is the only `Active` player and is `Winner` automatically |
-| F8 | 2 players, current is 1 | `playTurn` with a correct answer | Position 1 is `Winner`; position 2 stays `Active`; exactly one `Winner` |
-| F9 | 3 players, position 1 wrong, then position 2 correct | `playTurn` twice | Only position 2 is `Winner`; position 3 stays `Active`; exactly one `Winner` |
+| F5 | 3 players; the answers for positions 1 and 2 are wrong, position 2's comes from `pickRandomItems` with a fixed random source | `playTurn` twice | Position 3, the last `Active` player, is never asked to answer: it becomes `Winner` automatically after the second `playTurn`; the match is over with exactly one `Winner` |
+| F6 | 2 players, position 1 wrong | `playTurn` | Position 1 `Eliminated`; position 2 is the only `Active` player and is `Winner` automatically |
+| F7 | 2 players, current is 1 | `playTurn` with a correct answer | Position 1 is `Winner`; position 2 stays `Active`; exactly one `Winner` |
+| F8 | 3 players, position 1 wrong, then position 2 correct | `playTurn` twice | Only position 2 is `Winner`; position 3 stays `Active`; exactly one `Winner` |
 
 ### 3.2 Invalid input
 
