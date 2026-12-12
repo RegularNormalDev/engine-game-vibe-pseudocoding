@@ -16,20 +16,36 @@ Pick one or more distinct items at random from the global unique set of items, s
 
 ## 3. Test cases
 
-Written before the behavior. Each case is given / when / then.
+Written before the behavior. Each case is given / when / then. Cases are split into three kinds, tested differently:
+
+- **Results (T):** the function returns a selection.
+- **Invalid input (I):** the function returns `Invalid` for a count outside `1 <= count < size`.
+- **Precondition failures (P):** an `assert` fails. The caller broke the contract; this never happens in a correct game.
+
+### 3.1 Results
 
 | # | Given | When | Then |
 |---|---|---|---|
-| T1 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 1)` | Result has 1 item, and that item is in the set |
-| T2 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 3)` | Invalid request: count equals the size of the set |
-| T3 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 2)` | Result has 2 distinct items, all from the set |
-| T4 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 0)` | Invalid request: count must be at least 1 |
-| T5 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 4)` | Invalid request: count exceeds the size of the set |
-| T6 | `GlobalItemSet = [1]` | `pickRandomItems(set, 1)` | Invalid setup: the global set must have at least 2 items |
-| T7 | `GlobalItemSet = [1, 3, 9]`, random source always returns the lowest value | `pickRandomItems(set, 2)` | Result is deterministic: the first two items in the set's order |
-| T8 | `GlobalItemSet = [1, 3, 9]`, many calls with `count = 1` | `pickRandomItems` repeated 3000 times | Each item is picked at least 800 times (roughly one third each) |
-| T9 | `GlobalItemSet` is empty | `pickRandomItems(set, 1)` | Invalid setup: the global set must have at least 2 items |
-| T10 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 1)` and `pickRandomItems(set, 2)` | Both valid: the largest allowed count is `size - 1` |
+| T1 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 1)` | Result has 1 item, and that item is in the set (smallest count) |
+| T2 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 2)` | Result has 2 distinct items, all from the set (largest count, `size - 1`) |
+| T3 | `GlobalItemSet = [1, 3, 9]`, random source always returns the lowest value | `pickRandomItems(set, 2)` | Result is deterministic: the first two items in the set's order |
+| T4 | `GlobalItemSet = [1, 3, 9]`, many calls with `count = 1` | `pickRandomItems` repeated 3000 times | Each item is picked at least 800 times (roughly one third each) |
+
+### 3.2 Invalid input
+
+| # | Given | When | Then |
+|---|---|---|---|
+| I1 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 3)` | `Invalid`: count equals the size of the set |
+| I2 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 0)` | `Invalid`: count must be at least 1 |
+| I3 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 4)` | `Invalid`: count exceeds the size of the set |
+
+### 3.3 Precondition failures
+
+| # | Given | When | Then (assert fails) |
+|---|---|---|---|
+| P1 | `GlobalItemSet = [1]` | `pickRandomItems(set, 1)` | `size(globalItemSet) >= 2` |
+| P2 | `GlobalItemSet` is empty | `pickRandomItems(set, 1)` | `size(globalItemSet) >= 2` |
+| P3 | `GlobalItemSet = [1, 1, 3]` | `pickRandomItems(set, 1)` | `no duplicates in globalItemSet` |
 
 ## 4. Pseudocode
 
@@ -56,5 +72,5 @@ Notes:
 
 - This is a partial Fisher-Yates shuffle. Each item has the same chance of being chosen, and no item can appear twice.
 - The function copies the set, so `globalItemSet` is never changed.
-- Passing `randomInteger` in makes the behavior deterministic in tests (T7) and keeps the rule independent of any language's random library.
+- Passing `randomInteger` in makes the behavior deterministic in tests (T3) and keeps the rule independent of any language's random library.
 - The rule `count < size` is in this module, so no caller can draw the whole global set through `randomness`.

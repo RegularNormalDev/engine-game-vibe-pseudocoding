@@ -19,22 +19,39 @@ Decide whether a player's single final answer exactly matches the correct collec
 
 ## 3. Test cases
 
-Written before the behavior. Each case is given / when / then.
+Written before the behavior. Each case is given / when / then. Cases are split into three kinds, tested differently:
+
+- **Game results (T):** the function returns `Correct` or `Incorrect`.
+- **Invalid input (I):** the function raises `InvalidFinalAnswer`. It is an expected error for an unexpected answer, not a result.
+- **Precondition failures (P):** an `assert` fails. The caller broke the contract; this never happens in a correct game.
+
+### 3.1 Game results
 
 | # | Given (correct collection) | When (final answer) | Then (result) |
 |---|---|---|---|
-| T1 | `[1, 3, 9]` | `[1, 3, 9]` | Correct |
-| T2 | `[1, 3, 9]` | `[9, 1, 3]` | Correct (order ignored) |
-| T3 | `[1, 3, 9]` | `[1, 3]` | Invalid: `InvalidFinalAnswer` (size differs from the correct collection) |
-| T4 | `[1, 3, 9]` | `[1, 3, 9, 5]` | Invalid: `InvalidFinalAnswer` (size differs from the correct collection) |
-| T5 | `[1, 3, 9]` | `[1, 3, 8]` | Incorrect (same size, one correct item missing) |
-| T6 | `[1, 3, 9]` | `[]` | Invalid: `InvalidFinalAnswer` (empty answer) |
-| T7 | `[1, 3, 9]` | `[1, 1, 3]` | Invalid: `InvalidFinalAnswer` (duplicate item) |
-| T8 | `[1, 3, 9]` | `[1, 1, 3, 9]` | Invalid: `InvalidFinalAnswer` (duplicate item) |
-| T9 | `[1]` | `[1]` | Correct (single item, the starting case) |
-| T10 | `[1]` | `[2]` | Incorrect (single wrong item) |
-| T11 | `[1]` | `[]` | Invalid: `InvalidFinalAnswer` (empty answer) |
-| T12 | `[]` | any answer | Invalid setup: the correct collection must not be empty (precondition in section 4) |
+| T1 | `[1, 3, 9]` | `[1, 3, 9]` | `Correct` |
+| T2 | `[1, 3, 9]` | `[9, 1, 3]` | `Correct` (order ignored) |
+| T3 | `[1, 3, 9]` | `[1, 3, 8]` | `Incorrect` (same size, one correct item missing) |
+| T4 | `[1]` | `[1]` | `Correct` (single item, the starting case) |
+| T5 | `[1]` | `[2]` | `Incorrect` (single wrong item) |
+
+### 3.2 Invalid input
+
+| # | Given (correct collection) | When (final answer) | Then (error) |
+|---|---|---|---|
+| I1 | `[1, 3, 9]` | `[1, 3]` | `InvalidFinalAnswer` (size differs from the correct collection) |
+| I2 | `[1, 3, 9]` | `[1, 3, 9, 5]` | `InvalidFinalAnswer` (size differs from the correct collection) |
+| I3 | `[1, 3, 9]` | `[]` | `InvalidFinalAnswer` (empty answer) |
+| I4 | `[1, 3, 9]` | `[1, 1, 3]` | `InvalidFinalAnswer` (duplicate item) |
+| I5 | `[1, 3, 9]` | `[1, 1, 3, 9]` | `InvalidFinalAnswer` (duplicate item) |
+| I6 | `[1]` | `[]` | `InvalidFinalAnswer` (empty answer) |
+
+### 3.3 Precondition failures
+
+| # | Given (correct collection) | When (final answer) | Then (assert fails) |
+|---|---|---|---|
+| P1 | `[]` | any answer | `size(correctCollection) >= 1` |
+| P2 | `[1, 1, 3]` | any answer | `no duplicates in correctCollection` |
 
 ## 4. Pseudocode
 
@@ -65,7 +82,7 @@ Notes:
 
 - The empty, duplicate, and size checks run first, because they are unexpected inputs and not game results.
 - The size check is strict. It stops a player from gaining an advantage by submitting extra items or fewer items.
-- With a valid answer of equal size and every correct item present, the answer cannot contain an extra item. The checks together cover T3 to T8.
+- With a valid answer of equal size and every correct item present, the answer cannot contain an extra item. The checks together cover T3 and I1 to I5.
 - The function returns a result (`Correct` or `Incorrect`) or raises `InvalidFinalAnswer`. It never changes game state. Scoring and turn flow belong to other modules.
 
 ## 5. Win and lose rule (added in interaction 3)
@@ -74,14 +91,28 @@ The outcome of a final answer is a pure rule. It knows nothing about players or 
 
 ### Test cases (given / when / then)
 
-| # | Given | When | Then |
+Same three kinds as section 3.
+
+**Game results**
+
+| # | Given | When | Then (result) |
 |---|---|---|---|
 | W1 | `[1, 3, 9]` | `resolveFinalAnswer([1, 3, 9], [1, 3, 9])` | `Won` |
 | W2 | `[1, 3, 9]` | `resolveFinalAnswer([1, 3, 9], [1, 3, 8])` | `Lost` |
 | W3 | 1 player remaining | `resolveLastRemaining(1)` | `Won` (no answer needed) |
 | W4 | 2 players remaining | `resolveLastRemaining(2)` | `Undecided` |
-| W5 | `[1, 3, 9]` | `resolveFinalAnswer([1, 3, 9], [])` | raises `InvalidFinalAnswer` (no `Won` or `Lost`) |
-| W6 | 0 players remaining | `resolveLastRemaining(0)` | Invalid setup: the count must be at least 1 (precondition in the pseudocode) |
+
+**Invalid input**
+
+| # | Given | When | Then (error) |
+|---|---|---|---|
+| I7 | `[1, 3, 9]` | `resolveFinalAnswer([1, 3, 9], [])` | `InvalidFinalAnswer` propagates; no `Won` or `Lost` |
+
+**Precondition failures**
+
+| # | Given | When | Then (assert fails) |
+|---|---|---|---|
+| P3 | 0 players remaining | `resolveLastRemaining(0)` | `remainingCount >= 1` |
 
 ### Pseudocode
 

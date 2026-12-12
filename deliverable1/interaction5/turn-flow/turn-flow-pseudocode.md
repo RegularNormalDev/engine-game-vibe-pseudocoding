@@ -19,24 +19,38 @@ Decide whose turn it is, in order from position 1 to N, skip eliminated players,
 
 ## 3. Test cases
 
-Written before the behavior. Each case is given / when / then.
+Written before the behavior. Each case is given / when / then. Cases are split into three kinds, tested differently:
+
+- **Game results (F):** the match state changes as the rules say.
+- **Invalid input (I):** `InvalidFinalAnswer` propagates from `final-answer`, and nothing changes.
+- **Precondition failures (P):** an `assert` fails. The caller broke the contract; this never happens in a correct game.
+
+### 3.1 Game results
 
 | # | Given | When | Then |
 |---|---|---|---|
 | F1 | `startMatch(3)` | read the match | 3 players, all `Active`; current player is position 1 |
-| F2 | `startMatch(1)` | start the match | Invalid: at least 2 players are needed |
-| F3 | match of 3 players, current is 1 | `playTurn` with a correct answer from position 1 | Position 1 is the only `Winner`; `isOver` is true |
-| F4 | match of 3 players, current is 1 | `playTurn` with a wrong answer | Position 1 is `Eliminated`; current becomes position 2 |
-| F5 | positions 1 eliminated, current is 2 | `advance` | Current becomes position 3 (order kept) |
-| F6 | current is position 3 (last), wrong answer, others eliminated | `playTurn` | Only position 3 is left `Active`: it is `Winner` automatically; `isOver` is true |
-| F7 | 3 players, position 1 wrong, position 2 wrong | `playTurn` twice | Position 3 is never asked to answer: it becomes `Winner` as soon as it is the only `Active` player; the match is over with exactly one `Winner` |
-| F8 | 2 players, position 1 wrong | `playTurn` | Position 1 `Eliminated`; position 2 is the only `Active` player and is `Winner` automatically |
-| F9 | 3 players, position 1 wrong, position 2 wrong | `playTurn` twice | Position 3 is `Winner` automatically after the second `playTurn` |
-| F10 | 3 players, `pickRandomItems` used for positions 2 and 3, fixed random source | scenario: position 1 wrong, position 2 wrong, position 3 wins automatically | Same result as F9; opponent answers are the random picks from `randomness` |
-| F11 | any match where `isOver` is true | `playTurn` | Invalid: the match is already over |
-| F12 | match of 3 players, current is 1 | `playTurn` with an empty answer or an answer with a duplicate | Raises `InvalidFinalAnswer`; no player status changes; current player is still 1 |
-| F13 | 2 players, current is 1 | `playTurn` with a correct answer | Position 1 is `Winner`; position 2 stays `Active`; exactly one `Winner` |
-| F14 | 3 players, position 1 wrong, then position 2 correct | `playTurn` twice | Only position 2 is `Winner`; position 3 stays `Active`; exactly one `Winner` |
+| F2 | match of 3 players, current is 1 | `playTurn` with a correct answer from position 1 | Position 1 is the only `Winner`; `isOver` is true |
+| F3 | match of 3 players, current is 1 | `playTurn` with a wrong answer | Position 1 is `Eliminated`; current becomes position 2 |
+| F4 | positions 1 eliminated, current is 2 | `advance` | Current becomes position 3 (order kept) |
+| F5 | current is position 3 (last), wrong answer, others eliminated | `playTurn` | Only position 3 is left `Active`: it is `Winner` automatically; `isOver` is true |
+| F6 | 3 players; the answers for positions 1 and 2 are wrong, position 2's comes from `pickRandomItems` with a fixed random source | `playTurn` twice | Position 3 is never asked to answer: it becomes `Winner` automatically after the second `playTurn`; the match is over with exactly one `Winner` |
+| F7 | 2 players, position 1 wrong | `playTurn` | Position 1 `Eliminated`; position 2 is the only `Active` player and is `Winner` automatically |
+| F8 | 2 players, current is 1 | `playTurn` with a correct answer | Position 1 is `Winner`; position 2 stays `Active`; exactly one `Winner` |
+| F9 | 3 players, position 1 wrong, then position 2 correct | `playTurn` twice | Only position 2 is `Winner`; position 3 stays `Active`; exactly one `Winner` |
+
+### 3.2 Invalid input
+
+| # | Given | When | Then (error) |
+|---|---|---|---|
+| I1 | match of 3 players, current is 1 | `playTurn` with an empty answer, a duplicate, or a wrong-size answer | `InvalidFinalAnswer` propagates; no player status changes; current player is still 1 |
+
+### 3.3 Precondition failures
+
+| # | Given | When | Then (assert fails) |
+|---|---|---|---|
+| P1 | `startMatch(1)` | start the match | `playerCount >= 2` |
+| P2 | any match where `isOver` is true | `playTurn` | `isOver(match) is false` |
 
 ## 4. Pseudocode
 
