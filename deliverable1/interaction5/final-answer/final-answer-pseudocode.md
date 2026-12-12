@@ -11,7 +11,8 @@ Decide whether a player's single final answer exactly matches the correct collec
 - The `FinalAnswer` is the list of items the player submits, in one attempt.
 - A `FinalAnswer` that is **empty**, contains a **duplicate**, or does **not have the same size** as the `CorrectCollection` is not an expected input. It raises the error `InvalidFinalAnswer`. It is not a result: it changes no state and does not eliminate anyone.
 - A valid `FinalAnswer` (same size, no duplicates, not empty) is **correct** only if it contains every item of the `CorrectCollection`.
-- The number of remaining players is always 1 or more. A match always ends with exactly one `Winner`, so there is no outcome with nobody winning.
+- The number of remaining players is always 1 or more. A match always ends with exactly one `Winner`: there is no outcome with nobody winning, and never more than one winner.
+- The automatic win for the last remaining player applies only after an elimination, never after a correct answer.
 - Order does not matter: `{9, 1, 3}` matches `{1, 3, 9}`.
 - A valid answer with a wrong item (same size, one correct item missing) is **incorrect**.
 - Only one attempt is allowed. The result is final.
@@ -101,3 +102,4 @@ Notes:
 
 - `resolveFinalAnswer` gives the outcome of one valid answer. `resolveLastRemaining` gives the automatic win. Neither changes any player's status; `turn-flow` does that.
 - `resolveLastRemaining` runs right after each elimination. When the count reaches 1, that player wins before any further turn, so the count never reaches 0.
+- `resolveLastRemaining` applies only after a `Lost` answer, never after a `Won` answer. A `Won` answer ends the match, so a match never has more than one `Winner`.
