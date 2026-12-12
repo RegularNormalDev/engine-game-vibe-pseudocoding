@@ -13,7 +13,8 @@ deliverable1/
     interaction1/   first rules (final-answer)
     interaction2/   randomness added
     interaction3/   turn-flow added, final-answer extended with win and lose rules
-    interaction4/   config added, final-answer edge cases tightened (output of deliverable1)
+    interaction4/   config added, final-answer edge cases tightened
+    interaction5/   bug fixes: no match ends with zero winners or with two winners (output of deliverable1)
 ```
 
 - Each **deliverable** is a root folder. Each **interaction** is one step inside it.
@@ -24,7 +25,7 @@ deliverable1/
 
 ## Deliverable 1: output
 
-The output of deliverable1 is **interaction4**. It contains four modules.
+The output of deliverable1 is **interaction5**. It contains four modules. Every match ends with **exactly one winner**: never zero, never two.
 
 ### `final-answer` (the most important module)
 
@@ -35,7 +36,7 @@ The output of deliverable1 is **interaction4**. It contains four modules.
 - A **correct** answer has the same size as the collection, has no duplicates, and contains every correct item. Order does not matter.
 - A same-size answer that misses a correct item is **incorrect**.
 - An answer that is **empty**, contains a **duplicate**, or has a **different size** is not a valid input. It raises `InvalidFinalAnswer`. It is an error, not a game result, so it changes no state and eliminates no one.
-- The module also gives the outcome of an answer (`Won` or `Lost`) and the automatic win for the last remaining player (`resolveLastRemaining`).
+- The module also gives the outcome of an answer (`Won` or `Lost`) and the automatic win for the last remaining player (`resolveLastRemaining`). The automatic win applies only after an elimination, never after a correct answer, and the remaining count is never 0.
 
 ### `randomness`
 
@@ -43,7 +44,7 @@ Picks one or more distinct items at random from the global set, so that a round'
 
 ### `turn-flow`
 
-Manages turns for a match of at least 2 players. Each player is `{ position, status }`, with status `Active`, `Eliminated`, or `Winner`. Turns go from position 1 to N with no wrap-around. A wrong answer eliminates the player. When one active player remains, that player wins without answering. An invalid answer changes nothing. A cyclic main turn is planned for a later delivery.
+Manages turns for a match of at least 2 players. Each player is `{ position, status }`, with status `Active`, `Eliminated`, or `Winner`. Turns go from position 1 to N with no wrap-around. A correct answer makes the player the only `Winner` and ends the match at once. A wrong answer eliminates the player. When one active player remains, that player wins without answering. An invalid answer changes nothing. A cyclic main turn is planned for a later delivery.
 
 ### `config`
 
