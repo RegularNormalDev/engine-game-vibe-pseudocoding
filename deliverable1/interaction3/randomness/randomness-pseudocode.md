@@ -1,0 +1,58 @@
+# Randomness: pseudocode
+
+## 1. Responsibility
+
+Pick one or N distinct items at random from the global unique set of items, so that a round's final answer can be drawn from it.
+
+## 2. Domain rules
+
+- The `GlobalItemSet` is the unique set of all items in the game. It has one or N items, never empty, with no duplicates. Items are plain numbers (see `interaction1`).
+- A `Selection` is a subset of the `GlobalItemSet` with a requested size `count`.
+- `count` must satisfy `1 <= count <= size(GlobalItemSet)`.
+- Every item in a `Selection` comes from the `GlobalItemSet`, appears once, and is chosen with equal probability.
+- The order of a `Selection` is random. Callers must not depend on it.
+- The module does not change the `GlobalItemSet`. Each call is independent.
+- Randomness is injected as a dependency, `randomInteger(low, high)`, which returns an integer in `[low, high]` inclusive. This keeps the module testable and portable to any language.
+
+## 3. Test cases
+
+Written before the behavior. Each case is given / when / then.
+
+| # | Given | When | Then |
+|---|---|---|---|
+| T1 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 1)` | Result has 1 item, and that item is in the set |
+| T2 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 3)` | Result has 3 items, containing exactly `1, 3, 9` in some order |
+| T3 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 2)` | Result has 2 distinct items, all from the set |
+| T4 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 0)` | Invalid request: count must be at least 1 |
+| T5 | `GlobalItemSet = [1, 3, 9]` | `pickRandomItems(set, 4)` | Invalid request: count exceeds the size of the set |
+| T6 | `GlobalItemSet = [1]` | `pickRandomItems(set, 1)` | Result is `[1]` |
+| T7 | `GlobalItemSet = [1, 3, 9]`, random source always returns the lowest value | `pickRandomItems(set, 2)` | Result is deterministic: the first two items in the set's order |
+| T8 | `GlobalItemSet = [1, 3, 9]`, many calls with `count = 1` | `pickRandomItems` repeated 3000 times | Each item is picked at least 800 times (roughly one third each) |
+| T9 | `GlobalItemSet` is empty | `pickRandomItems(set, 1)` | Invalid setup: the global set must not be empty |
+
+## 4. Pseudocode
+
+```
+function pickRandomItems(globalItemSet, count, randomInteger):
+    assert size(globalItemSet) >= 1                   # precondition: never empty
+    assert no duplicates in globalItemSet            # precondition: it is a set
+
+    if count < 1 or count > size(globalItemSet):
+        return Invalid
+
+    pool = copy of globalItemSet as a list
+    selection = empty list
+
+    for position from 0 to count - 1:
+        j = randomInteger(position, size(pool) - 1)  # pick from the items not yet chosen
+        swap pool[position] and pool[j]
+        append pool[position] to selection
+
+    return selection
+```
+
+Notes:
+
+- This is a partial Fisher-Yates shuffle. Each item has the same chance of being chosen, and no item can appear twice.
+- The function copies the set, so `globalItemSet` is never changed.
+- Passing `randomInteger` in makes the behavior deterministic in tests (T7) and keeps the rule independent of any language's random library.
