@@ -30,7 +30,7 @@ Written before the behavior. Each case is given / when / then.
 
 | # | Given | When | Then |
 |---|---|---|---|
-| S1 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns the correct collection | `runScenario` | Client is `Winner`; the match is over |
+| S1 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns the correct collection | `runScenario` | Client is the only `Winner`; the match is over |
 | S2 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns 3 items that miss one correct item | `runScenario` | Client is `Eliminated`; the match continues with position 2 |
 | S3 | `globalSize 10`, `subsetSize 3`, `playerCount 4`, `clientAnswerFor` returns 2 items | `runScenario` | `Invalid`: reason is the `InvalidFinalAnswer` (size differs from the correct collection); no match outcome |
 
@@ -48,7 +48,7 @@ Written before the behavior. Each case is given / when / then.
 | E8 | `globalSize 5`, `subsetSize 2`, `playerCount 3`, `clientAnswerFor` returns a 2-item answer that misses one correct item, opponent picks come from `randomness` | `runScenario` | Client is `Eliminated`; the match ends with exactly one `Winner` (chosen by the opponents) |
 | E9 | `globalSize 5`, `subsetSize 2`, `playerCount 2`, `clientAnswerFor` returns a list with a duplicate | `runScenario` | `Invalid`: reason is the `InvalidFinalAnswer` (duplicate item); no match outcome |
 | E10 | `globalSize 5`, `subsetSize 2`, `playerCount 0` | `runScenario` | `Invalid`: at least 2 players are needed |
-| E11 | `globalSize 5`, `subsetSize 4`, `playerCount 2`, `clientAnswerFor` returns the correct collection | `runScenario` | Valid: client is `Winner` (largest allowed subset) |
+| E11 | `globalSize 5`, `subsetSize 4`, `playerCount 2`, `clientAnswerFor` returns the correct collection | `runScenario` | Valid: client is `Winner` (largest allowed subset); position 2 stays `Active`; exactly one `Winner` |
 
 ### Scale runs
 

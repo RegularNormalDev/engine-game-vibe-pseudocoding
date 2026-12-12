@@ -14,6 +14,7 @@ Decide whose turn it is, in order from position 1 to N, skip eliminated players,
 - The outcome of an answer comes from `final-answer`: `resolveFinalAnswer` and `resolveLastRemaining`. This module applies the outcome to player statuses but does not decide it.
 - Each player answers once. An eliminated player never answers again.
 - A match always ends with exactly one `Winner`. A player who becomes the only `Active` player is made `Winner` at once, before any further turn, so no match ends with zero winners.
+- A match has at most one `Winner` at any time. A correct answer ends the match at once; the last-remaining rule runs only after an elimination, never after a correct answer.
 - Modules are client-agnostic. Every player's final answer is an input to `playTurn`, the same way for every position.
 
 ## 3. Test cases
@@ -24,7 +25,7 @@ Written before the behavior. Each case is given / when / then.
 |---|---|---|---|
 | F1 | `startMatch(3)` | read the match | 3 players, all `Active`; current player is position 1 |
 | F2 | `startMatch(1)` | start the match | Invalid: at least 2 players are needed |
-| F3 | match of 3 players, current is 1 | `playTurn` with a correct answer from position 1 | Position 1 is `Winner`; `isOver` is true |
+| F3 | match of 3 players, current is 1 | `playTurn` with a correct answer from position 1 | Position 1 is the only `Winner`; `isOver` is true |
 | F4 | match of 3 players, current is 1 | `playTurn` with a wrong answer | Position 1 is `Eliminated`; current becomes position 2 |
 | F5 | positions 1 eliminated, current is 2 | `advance` | Current becomes position 3 (order kept) |
 | F6 | current is position 3 (last), wrong answer, others eliminated | `playTurn` | Only position 3 is left `Active`: it is `Winner` automatically; `isOver` is true |
@@ -34,6 +35,8 @@ Written before the behavior. Each case is given / when / then.
 | F10 | 3 players, `pickRandomItems` used for positions 2 and 3, fixed random source | scenario: position 1 wrong, position 2 wrong, position 3 wins automatically | Same result as F9; opponent answers are the random picks from `randomness` |
 | F11 | any match where `isOver` is true | `playTurn` | Invalid: the match is already over |
 | F12 | match of 3 players, current is 1 | `playTurn` with an empty answer or an answer with a duplicate | Raises `InvalidFinalAnswer`; no player status changes; current player is still 1 |
+| F13 | 2 players, current is 1 | `playTurn` with a correct answer | Position 1 is `Winner`; position 2 stays `Active`; exactly one `Winner` |
+| F14 | 3 players, position 1 wrong, then position 2 correct | `playTurn` twice | Only position 2 is `Winner`; position 3 stays `Active`; exactly one `Winner` |
 
 ## 4. Pseudocode
 
@@ -71,11 +74,11 @@ function playTurn(match, correctCollection, finalAnswer):
     outcome = resolveFinalAnswer(correctCollection, finalAnswer)
     if outcome is Won:
         player.status = Winner
-    else:
-        player.status = Eliminated
+        return match                     # match over; no automatic win for anyone else
 
-    remaining = count of players with status Active
-    if resolveLastRemaining(remaining) is Won:       # remaining is never 0
+    player.status = Eliminated
+    remaining = count of players with status Active  # never 0, and no Winner exists here
+    if resolveLastRemaining(remaining) is Won:
         set the one Active player's status to Winner
 
     return advance(match)
