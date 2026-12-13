@@ -11,7 +11,7 @@ Build scenarios from inputs that scale the global set, the final-answer subset, 
   - `subsetSize`: the number of items in the correct collection drawn from the global set.
   - `playerCount`: the number of players.
   - `clientAnswerFor`: a function that receives the drawn correct collection and returns the client's final answer (position 1).
-- The global set is `[1, 2, ..., globalSize]`, built with plain numbers (see `interaction1`).
+- The global set is `[1, 2, ..., globalSize]`, built with plain numbers.
 - A config is **valid** only if all of these hold:
   - `globalSize >= 2` (the global set has at least 2 items, see `randomness`).
   - `1 <= subsetSize < globalSize` (the subset is never empty and never the whole global set, see `randomness`).

@@ -6,7 +6,7 @@ Pick one or more distinct items at random from the global unique set of items, s
 
 ## 2. Domain rules
 
-- The `GlobalItemSet` is the unique set of all items in the game. It has at least 2 items, never 0 or 1, with no duplicates. Items are plain numbers (see `interaction1`).
+- The `GlobalItemSet` is the unique set of all items in the game. It has at least 2 items, never 0 or 1, with no duplicates. Items are plain numbers.
 - A `Selection` is a subset of the `GlobalItemSet` with a requested size `count`.
 - `count` must satisfy `1 <= count < size(GlobalItemSet)`. A selection is never the whole global set.
 - Every item in a `Selection` comes from the `GlobalItemSet`, appears once, and is chosen with equal probability.

@@ -7,7 +7,7 @@ Decide whose turn it is, in order from position 1 to N, skip eliminated players,
 ## 2. Domain rules
 
 - A `Player` is `{ position, status }`. `position` is an integer from 1 to N with no gaps. `status` is `Active`, `Eliminated`, or `Winner`.
-- Name and other player data are out of scope for this interaction.
+- Name and other player data are out of scope for now.
 - A `Match` has at least 2 players (precondition).
 - Turns go in order: position 1, then 2, ..., then N. There is no wrap-around. A cyclic main turn is future work.
 - Only `Active` players take turns. `Eliminated` and `Winner` players are skipped.

@@ -6,7 +6,7 @@ Decide whether a player's single final answer exactly matches the correct collec
 
 ## 2. Domain rules
 
-- An `Item` is a plain number (for example `1`, `3`, `9`). Items are compared by equality. Item identity is out of scope for this interaction.
+- An `Item` is a plain number (for example `1`, `3`, `9`). Items are compared by equality. Item identity is out of scope for now.
 - The `CorrectCollection` has one or N items. It is never empty. It contains no duplicates.
 - The `FinalAnswer` is the list of items the player submits, in one attempt.
 - A `FinalAnswer` that is **empty**, contains a **duplicate**, or does **not have the same size** as the `CorrectCollection` is not an expected input. It raises the error `InvalidFinalAnswer`. It is not a result: it changes no state and does not eliminate anyone.
@@ -85,7 +85,7 @@ Notes:
 - With a valid answer of equal size and every correct item present, the answer cannot contain an extra item. The checks together cover T3 and I1 to I5.
 - The function returns a result (`Correct` or `Incorrect`) or raises `InvalidFinalAnswer`. It never changes game state. Scoring and turn flow belong to other modules.
 
-## 5. Win and lose rule (added in interaction 3)
+## 5. Win and lose rule
 
 The outcome of a final answer is a pure rule. It knows nothing about players or turns, so `turn-flow` can apply it.
 
