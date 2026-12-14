@@ -1,6 +1,8 @@
 # Delivery 2
 
-Delivery 2 starts from the output of delivery 1 and builds guessing and responding.
+Delivery 2 starts from the output of delivery 1 and builds the response to a guess.
+
+The guessing action itself is not built in this delivery: `config` generates the guess, only to test and play with the new `guessing-response` module. Guessing will be built in another delivery.
 
 | Interaction | What it did |
 |---|---|
