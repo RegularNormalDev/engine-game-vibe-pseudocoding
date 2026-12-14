@@ -2,15 +2,15 @@
 
 ## 1. Responsibility
 
-Decide whether a player's single final answer exactly matches the correct collection of items. The answer is given once and is judged once.
+Decide whether a player's single final answer exactly matches the Final Answer Set. The answer is given once and is judged once.
 
 ## 2. Domain rules
 
 - An `Item` is a plain number (for example `1`, `3`, `9`). Items are compared by equality. Item identity is out of scope for now.
-- The `CorrectCollection` has one or N items. It is never empty. It contains no duplicates.
+- The `FinalAnswerSet` is the partition's subset of items to be guessed (the Final Answer Set, see `item-collection`). That module guarantees it is not empty, has no duplicates and is smaller than the global set.
 - The `FinalAnswer` is the list of items the player submits, in one attempt.
-- A `FinalAnswer` that is **empty**, contains a **duplicate**, or does **not have the same size** as the `CorrectCollection` is not an expected input. It raises the error `InvalidFinalAnswer`. It is not a result: it changes no state and does not eliminate anyone.
-- A valid `FinalAnswer` (same size, no duplicates, not empty) is **correct** only if it contains every item of the `CorrectCollection`.
+- A `FinalAnswer` that is **empty**, contains a **duplicate**, contains an item **not in the global set**, or does **not have the same size** as the `FinalAnswerSet` is not an expected input. It raises the error `InvalidFinalAnswer`. It is not a result: it changes no state and does not eliminate anyone.
+- A valid `FinalAnswer` (not empty, no duplicates, only global items, same size) is **correct** only if it contains every item of the `FinalAnswerSet`.
 - The number of remaining players is always 1 or more. A match always ends with exactly one `Winner`: there is no outcome with nobody winning, and never more than one winner.
 - The automatic win for the last remaining player applies only after an elimination, never after a correct answer.
 - Order does not matter: `{9, 1, 3}` matches `{1, 3, 9}`.
@@ -25,9 +25,11 @@ Written before the behavior. Each case is given / when / then. Cases are split i
 - **Invalid input (I):** the function raises `InvalidFinalAnswer`. It is an expected error for an unexpected answer, not a result.
 - **Precondition failures (P):** an `assert` fails. The caller broke the contract; this never happens in a correct game.
 
+In all cases the global set is `[1, 2, ..., 9]`. "Final Answer Set `[...]`" means a partition of that set whose Final Answer Set holds those items.
+
 ### 3.1 Game results
 
-| # | Given (correct collection) | When (final answer) | Then (result) |
+| # | Given (Final Answer Set) | When (final answer) | Then (result) |
 |---|---|---|---|
 | T1 | `[1, 3, 9]` | `[1, 3, 9]` | `Correct` |
 | T2 | `[1, 3, 9]` | `[9, 1, 3]` | `Correct` (order ignored) |
@@ -37,30 +39,31 @@ Written before the behavior. Each case is given / when / then. Cases are split i
 
 ### 3.2 Invalid input
 
-| # | Given (correct collection) | When (final answer) | Then (error) |
+| # | Given (Final Answer Set) | When (final answer) | Then (error) |
 |---|---|---|---|
-| I1 | `[1, 3, 9]` | `[1, 3]` | `InvalidFinalAnswer` (size differs from the correct collection) |
-| I2 | `[1, 3, 9]` | `[1, 3, 9, 5]` | `InvalidFinalAnswer` (size differs from the correct collection) |
+| I1 | `[1, 3, 9]` | `[1, 3]` | `InvalidFinalAnswer` (size differs from the Final Answer Set) |
+| I2 | `[1, 3, 9]` | `[1, 3, 9, 5]` | `InvalidFinalAnswer` (size differs from the Final Answer Set) |
 | I3 | `[1, 3, 9]` | `[]` | `InvalidFinalAnswer` (empty answer) |
 | I4 | `[1, 3, 9]` | `[1, 1, 3]` | `InvalidFinalAnswer` (duplicate item) |
 | I5 | `[1, 3, 9]` | `[1, 1, 3, 9]` | `InvalidFinalAnswer` (duplicate item) |
 | I6 | `[1]` | `[]` | `InvalidFinalAnswer` (empty answer) |
+| I8 | `[1, 3, 9]` | `[1, 3, 99]` | `InvalidFinalAnswer` (item is not in the global set) |
+| I9 | `[1, 3, 9]` | `[99]` | `InvalidFinalAnswer` (item is not in the global set; checked before size) |
 
 ### 3.3 Precondition failures
 
-| # | Given (correct collection) | When (final answer) | Then (assert fails) |
+| # | Given (Final Answer Set) | When (final answer) | Then (assert fails) |
 |---|---|---|---|
-| P1 | `[]` | any answer | `size(correctCollection) >= 1` |
-| P2 | `[1, 1, 3]` | any answer | `no duplicates in correctCollection` |
+| P1 | a partition with no Final Answer Set | any answer | `finalAnswerSet is not none` |
 
 ## 4. Pseudocode
 
 ```
 error InvalidFinalAnswer(reason)
 
-function evaluateFinalAnswer(correctCollection, finalAnswer):
-    assert size(correctCollection) >= 1        # precondition: never empty
-    assert no duplicates in correctCollection  # precondition: it is a set
+function evaluateFinalAnswer(partition, finalAnswer):
+    finalAnswerSet = findSubset(partition, FinalAnswerSet)
+    assert finalAnswerSet is not none       # precondition: there is something to guess
 
     if size(finalAnswer) is equal to 0:
         raise InvalidFinalAnswer("empty answer")
@@ -68,10 +71,13 @@ function evaluateFinalAnswer(correctCollection, finalAnswer):
     if finalAnswer contains a duplicate:
         raise InvalidFinalAnswer("duplicate item")
 
-    if size(finalAnswer) is not equal to size(correctCollection):
-        raise InvalidFinalAnswer("size differs from the correct collection")
+    if any item in finalAnswer is not in partition.globalItemSet:
+        raise InvalidFinalAnswer("item is not in the global set")
 
-    for each item in correctCollection:
+    if size(finalAnswer) is not equal to size(finalAnswerSet.items):
+        raise InvalidFinalAnswer("size differs from the Final Answer Set")
+
+    for each item in finalAnswerSet.items:
         if item is not in finalAnswer:
             return Incorrect
 
@@ -80,9 +86,9 @@ function evaluateFinalAnswer(correctCollection, finalAnswer):
 
 Notes:
 
-- The empty, duplicate, and size checks run first, because they are unexpected inputs and not game results.
+- The empty, duplicate, unknown item and size checks run first, because they are unexpected inputs and not game results.
 - The size check is strict. It stops a player from gaining an advantage by submitting extra items or fewer items.
-- With a valid answer of equal size and every correct item present, the answer cannot contain an extra item. The checks together cover T3 and I1 to I5.
+- With a valid answer of equal size and every correct item present, the answer cannot contain an extra item. The checks together cover T3, I1 to I5, I8 and I9.
 - The function returns a result (`Correct` or `Incorrect`) or raises `InvalidFinalAnswer`. It never changes game state. Scoring and turn flow belong to other modules.
 
 ## 5. Win and lose rule
@@ -91,14 +97,14 @@ The outcome of a final answer is a pure rule. It knows nothing about players or 
 
 ### Test cases (given / when / then)
 
-Same three kinds as section 3.
+Same three kinds and notation as section 3. `P` is a partition with Final Answer Set `[1, 3, 9]`.
 
 **Game results**
 
 | # | Given | When | Then (result) |
 |---|---|---|---|
-| W1 | `[1, 3, 9]` | `resolveFinalAnswer([1, 3, 9], [1, 3, 9])` | `Won` |
-| W2 | `[1, 3, 9]` | `resolveFinalAnswer([1, 3, 9], [1, 3, 8])` | `Lost` |
+| W1 | `P` | `resolveFinalAnswer(P, [1, 3, 9])` | `Won` |
+| W2 | `P` | `resolveFinalAnswer(P, [1, 3, 8])` | `Lost` |
 | W3 | 1 player remaining | `resolveLastRemaining(1)` | `Won` (no answer needed) |
 | W4 | 2 players remaining | `resolveLastRemaining(2)` | `Undecided` |
 
@@ -106,7 +112,7 @@ Same three kinds as section 3.
 
 | # | Given | When | Then (error) |
 |---|---|---|---|
-| I7 | `[1, 3, 9]` | `resolveFinalAnswer([1, 3, 9], [])` | `InvalidFinalAnswer` propagates; no `Won` or `Lost` |
+| I7 | `P` | `resolveFinalAnswer(P, [])` | `InvalidFinalAnswer` propagates; no `Won` or `Lost` |
 
 **Precondition failures**
 
@@ -117,8 +123,8 @@ Same three kinds as section 3.
 ### Pseudocode
 
 ```
-function resolveFinalAnswer(correctCollection, finalAnswer):
-    if evaluateFinalAnswer(correctCollection, finalAnswer) is Correct:
+function resolveFinalAnswer(partition, finalAnswer):
+    if evaluateFinalAnswer(partition, finalAnswer) is Correct:
         return Won
     return Lost                       # InvalidFinalAnswer is not caught here; it propagates
 

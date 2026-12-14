@@ -2,12 +2,12 @@
 
 ## 1. Responsibility
 
-Pick one or more distinct items at random from the global unique set of items, so that a round's final answer can be drawn from a smaller portion of it.
+Pick one or more distinct items at random from the global unique set of items, so that a round's Final Answer Set can be drawn from a smaller portion of it.
 
 ## 2. Domain rules
 
-- The `GlobalItemSet` is the unique set of all items in the game. It has at least 2 items, never 0 or 1, with no duplicates. Items are plain numbers.
-- A `Selection` is a subset of the `GlobalItemSet` with a requested size `count`.
+- The `GlobalItemSet` is defined by `item-collection`: the unique set of all items in the game, with at least 2 items and no duplicates. Items are plain numbers.
+- A `Selection` is a list of distinct items from the `GlobalItemSet` with a requested size `count`. It becomes an `ItemSubset` only when `item-collection` creates one from it.
 - `count` must satisfy `1 <= count < size(GlobalItemSet)`. A selection is never the whole global set.
 - Every item in a `Selection` comes from the `GlobalItemSet`, appears once, and is chosen with equal probability.
 - The order of a `Selection` is random. Callers must not depend on it.
@@ -51,8 +51,7 @@ Written before the behavior. Each case is given / when / then. Cases are split i
 
 ```
 function pickRandomItems(globalItemSet, count, randomInteger):
-    assert size(globalItemSet) >= 2                   # precondition: at least 2 items
-    assert no duplicates in globalItemSet            # precondition: it is a set
+    assertGlobalItemSet(globalItemSet)               # preconditions from item-collection (P1 to P3)
 
     if count < 1 or count >= size(globalItemSet):
         return Invalid

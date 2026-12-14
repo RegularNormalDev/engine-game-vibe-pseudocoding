@@ -1,0 +1,120 @@
+# Guessing Response: pseudocode
+
+## 1. Responsibility
+
+Decide how a player may respond to a guess from the items in their Player Set, and reject any other response.
+
+## 2. Domain rules
+
+- A `Guess` is a list of items. It holds from 1 to global size - 1 items, all distinct and from the global set. Order does not matter.
+- A `Guess` is not added to the partition, so it may hold items of any set.
+- The `Responder` is the player who answers the guess, identified by position. Their Player Set is in the partition (see `item-collection`).
+- The `MatchingItems` are the guessed items that are in the responder's Player Set.
+- A `Response` is `{ type, item }`. `type` is `Show` or `Skip`. `item` exists only for `Show`, so only one item can ever be shown.
+
+| Matching items | Allowed response |
+|---|---|
+| none | `Skip` only |
+| one | `Show` that item; skipping is not allowed |
+| several | `Show` one of them, chosen by the responder |
+
+- The responder's choice is an input to this module, as the final answer is to `final-answer`.
+- This module does not decide who responds, in what order, or who sees the shown item.
+
+## 3. Test cases
+
+Written before the behavior. Each case is given / when / then. Cases are split into three kinds, tested differently:
+
+- **Results (T):** the function returns matching items, allowed responses or a response.
+- **Invalid input (I):** the function raises `InvalidGuess` or `InvalidResponse`. Nothing changes.
+- **Precondition failures (P):** an `assert` fails. The caller broke the contract; this never happens in a correct game.
+
+In all cases the partition `P` has:
+
+- global set `[1, 2, 3, 4, 5, 6, 7, 8]`
+- Final Answer Set `[1, 2]`
+- Player Set of position 1: `[3, 4, 5]`
+- Player Set of position 2: `[6]`
+- Remaining Set `[7, 8]`
+
+The responder is position 1 unless stated otherwise.
+
+### 3.1 Results
+
+| # | Given (guess) | When | Then |
+|---|---|---|---|
+| T1 | `[1, 7]` | `allowedResponses(matchingItems(P, 1, guess))` | `[Skip]` (no match) |
+| T2 | `[1, 7]` | `respondToGuess` with `Skip` | `Skip` |
+| T3 | `[1, 4]` | `allowedResponses(...)` | `[Show 4]` (one match, no `Skip`) |
+| T4 | `[1, 4]` | `respondToGuess` with `Show 4` | `Show 4` |
+| T5 | `[3, 4, 7]` | `allowedResponses(...)` | `Show 3` and `Show 4`, no `Skip` |
+| T6 | `[3, 4, 7]` | `respondToGuess` with `Show 3`, then again with `Show 4` | Both accepted |
+| T7 | `[4, 7, 3]` | `matchingItems(P, 1, guess)` | `3` and `4` (guess order does not matter) |
+| T8 | `[5]` | `respondToGuess` with `Show 5` | `Show 5` (smallest guess) |
+| T9 | `[1, 2, 3, 4, 5, 6, 7]` | `matchingItems(P, 1, guess)` | `3`, `4`, `5` (largest guess, size - 1) |
+| T10 | `[1, 2, 6]` | `matchingItems(P, 1, guess)` | empty (Final Answer Set and other players' items do not count) |
+| T11 | `[1, 2, 6]` | `matchingItems(P, 2, guess)` | `6` |
+| T12 | `[3, 4]` | `respondToGuess` with `Show 3` | The partition is unchanged |
+
+### 3.2 Invalid input
+
+| # | Given (guess) | When | Then (error) |
+|---|---|---|---|
+| I1 | `[]` | `matchingItems(P, 1, guess)` | `InvalidGuess` (subset must not be empty) |
+| I2 | `[3, 3]` | `matchingItems(P, 1, guess)` | `InvalidGuess` (duplicate item) |
+| I3 | `[3, 99]` | `matchingItems(P, 1, guess)` | `InvalidGuess` (item is not in the global set) |
+| I4 | `[1, 2, 3, 4, 5, 6, 7, 8]` | `matchingItems(P, 1, guess)` | `InvalidGuess` (subset must be smaller than the global set) |
+| I5 | `[1, 4]` | `respondToGuess` with `Skip` | `InvalidResponse` (a matching item must be shown) |
+| I6 | `[3, 4]` | `respondToGuess` with `Skip` | `InvalidResponse` (a matching item must be shown) |
+| I7 | `[1, 7]` | `respondToGuess` with `Show 7` | `InvalidResponse` (no matching item: the response must be `Skip`) |
+| I8 | `[1, 4]` | `respondToGuess` with `Show 3` | `InvalidResponse` (only a matching item can be shown): held, but not guessed |
+| I9 | `[1, 4]` | `respondToGuess` with `Show 1` | `InvalidResponse` (only a matching item can be shown): guessed, but not held |
+
+### 3.3 Precondition failures
+
+| # | Given | When | Then (assert fails) |
+|---|---|---|---|
+| P1 | responder is position 3, which has no Player Set | `matchingItems(P, 3, [1])` | `playerSet is not none` |
+
+## 4. Pseudocode
+
+```
+record Response = { type, item }        # type: Show | Skip; item only for Show
+
+error InvalidGuess(reason)
+error InvalidResponse(reason)
+
+function matchingItems(partition, responderPosition, guess):
+    playerSet = findSubset(partition, Player, responderPosition)
+    assert playerSet is not none                 # precondition: the responder holds a set
+
+    # a guess follows the same item rules as a subset
+    verdict = validateItems(partition.globalItemSet, guess)
+    if verdict is Invalid:
+        raise InvalidGuess(verdict.reason)
+
+    return every item of guess that is in playerSet.items
+
+function allowedResponses(matching):
+    if size(matching) is equal to 0:
+        return [ Response { type: Skip } ]
+    return one Response { type: Show, item } for each item in matching
+
+function respondToGuess(partition, responderPosition, guess, response):
+    matching = matchingItems(partition, responderPosition, guess)
+
+    if response is in allowedResponses(matching):
+        return response
+
+    if size(matching) is equal to 0:
+        raise InvalidResponse("no matching item: the response must be Skip")
+    if response.type is Skip:
+        raise InvalidResponse("a matching item must be shown")
+    raise InvalidResponse("only a matching item can be shown")
+```
+
+Notes:
+
+- `findSubset` and `validateItems` come from `item-collection`.
+- When there is exactly one match, `allowedResponses` has one entry, so the responder has no choice.
+- The module never changes the partition.

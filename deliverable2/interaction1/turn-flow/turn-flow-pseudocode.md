@@ -12,6 +12,7 @@ Decide whose turn it is, in order from position 1 to N, skip eliminated players,
 - Turns go in order: position 1, then 2, ..., then N. There is no wrap-around. A cyclic main turn is future work.
 - Only `Active` players take turns. `Eliminated` and `Winner` players are skipped.
 - The outcome of an answer comes from `final-answer`: `resolveFinalAnswer` and `resolveLastRemaining`. This module applies the outcome to player statuses but does not decide it.
+- The match does not own the sets of items. `playTurn` receives the `Partition` (see `item-collection`) and hands it to `final-answer`.
 - Each player answers once. An eliminated player never answers again.
 - A match always ends with exactly one `Winner`. A player who becomes the only `Active` player is made `Winner` at once, before any further turn, so no match ends with zero winners.
 - A match has at most one `Winner` at any time. A correct answer ends the match at once; the last-remaining rule runs only after an elimination, never after a correct answer.
@@ -42,7 +43,7 @@ Written before the behavior. Each case is given / when / then. Cases are split i
 
 | # | Given | When | Then (error) |
 |---|---|---|---|
-| I1 | match of 3 players, current is 1 | `playTurn` with an empty answer, a duplicate, or a wrong-size answer | `InvalidFinalAnswer` propagates; no player status changes; current player is still 1 |
+| I1 | match of 3 players, current is 1 | `playTurn` with an empty answer, a duplicate, an item not in the global set, or a wrong-size answer | `InvalidFinalAnswer` propagates; no player status changes; current player is still 1 |
 
 ### 3.3 Precondition failures
 
@@ -79,12 +80,12 @@ function isOver(match):
     # a match is over exactly when its one Winner exists
     return any player has status Winner
 
-function playTurn(match, correctCollection, finalAnswer):
+function playTurn(match, partition, finalAnswer):
     assert isOver(match) is false
     player = currentPlayer(match)
 
     # InvalidFinalAnswer, if raised here, propagates before any status changes
-    outcome = resolveFinalAnswer(correctCollection, finalAnswer)
+    outcome = resolveFinalAnswer(partition, finalAnswer)
     if outcome is Won:
         player.status = Winner
         return match                     # match over; no automatic win for anyone else
@@ -99,6 +100,6 @@ function playTurn(match, correctCollection, finalAnswer):
 
 Notes:
 
-- `playTurn` takes `finalAnswer` as an input for whichever player is current. Opponents at positions 2 to N get their answers from `pickRandomItems(globalItemSet, size(correctCollection), randomInteger)` in the `randomness` module, passed in by the caller.
+- `playTurn` takes `finalAnswer` as an input for whichever player is current. Opponents at positions 2 to N get their answers from `pickRandomItems(partition.globalItemSet, size of the Final Answer Set, randomInteger)` in the `randomness` module, passed in by the caller.
 - `advance` never moves backwards. Once the current player is past N, there is no current player.
 - The match-over check is the only place that ends the match.
