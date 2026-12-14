@@ -67,3 +67,7 @@ This file is how the project remembers what was prioritized and how the system w
 - Work in one small step at a time, then update `intent.md`.
 - Ask the user when a domain rule is ambiguous instead of guessing.
 - When a language is later chosen for implementation, the pseudocode is the source of truth. Changes go into the pseudocode first.
+
+## Vocabulary
+
+`vocabulary.md`, at the root, holds the shared terms and naming rules of the engine. Read it before naming anything. Add or change a term there before using it in pseudocode.
