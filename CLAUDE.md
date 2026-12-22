@@ -13,6 +13,7 @@ Follow these practices when designing and writing the pseudocode:
 - **Clean Code**: meaningful names, small single-purpose functions, no duplication, clear control flow.
 - **TDD**: for each behavior, write the test-case pseudocode (given / when / then) before the behavior itself.
 - **DDD**: model the game with a ubiquitous language. Name modules after domain concepts, keep rules inside domain objects, and separate the core domain from any I/O or presentation concerns.
+- **Functional core, imperative shell**: the rules are pure functions over plain records. They receive what they need, return the result, and change nothing they receive. Only the wrapper around them holds state.
 - **XP**: work in small, incremental steps. Prefer the simplest design that passes the current tests (YAGNI). Refactor as soon as the design shows friction.
 
 ## Folder structure

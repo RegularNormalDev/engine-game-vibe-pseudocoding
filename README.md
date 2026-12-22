@@ -6,29 +6,29 @@ This repository is the companion to a series on the YouTube channel [Regular Nor
 
 **Coding is the less important part. Reasoning and taking decisions is the most important**, and that is what the series tries to explain.
 
-## Delivery 3
+## Delivery 4
 
-This branch is where delivery 3 is developed. It starts from the six modules of delivery 2. It adds `action` and `guess`. Two modules now have more than one file: `turn` has `turn-flow` and `sub-turn`, and `config` has `isolated-config`, `connected-config` and `item-distribution`. A client can now play a whole match against random opponents: on each turn a guess or a Final Answer, until there is one winner.
+This branch is where delivery 4 is developed. It starts from the output of delivery 3, where a client can play a whole match against random opponents. It works on two things: a real turn mechanism, instead of the simplest one that made delivery 3 playable, and the most basic Engine Wrapper, which starts a match from the game settings and holds its state. The rules become pure functions, and only the wrapper holds state ("functional core, imperative shell").
 
-Each step is summarized in the [delivery README](deliverable3/README.md), and the current decisions are in [intent.md](deliverable3/interaction4/intent.md).
+Each step is summarized in the [delivery README](deliverable4/README.md), and the current decisions are in [intent.md](deliverable4/interaction1/intent.md).
 
 | Module | What it does |
 |---|---|
-| [`action`](deliverable3/interaction4/action/action-pseudocode.md) | Defines what every action has in common: who must act, who submits the move, whether there is a choice, and what is required next. |
-| [`guess`](deliverable3/interaction4/guess/guess-pseudocode.md) | Checks a player's guess, requires the other players to respond, and decides who knows what about its outcome. |
-| [`guessing-response`](deliverable3/interaction4/guessing-response/guessing-response-pseudocode.md) | Decides how a player may respond to a guess: show one matching item or skip. |
-| [`item-collection`](deliverable3/interaction4/item-collection/item-collection-pseudocode.md) | Defines the Global Item Set, its subsets and the Remaining Item Set, and keeps subsets from overlapping. |
-| [`final-answer`](deliverable3/interaction4/final-answer/final-answer-pseudocode.md) | Judges a player's single final answer and gives the win or lose outcome. The core rule of the game. |
-| [`randomness`](deliverable3/interaction4/randomness/randomness-pseudocode.md) | Picks distinct items at random from the Global Item Set. |
-| `turn`: [`turn-flow`](deliverable3/interaction4/turn/turn-flow-pseudocode.md) | Runs the main turns of a match, each with a guess or a Final Answer, until there is one winner. Gives each player only what they may know. |
-| `turn`: [`sub-turn`](deliverable3/interaction4/turn/sub-turn-pseudocode.md) | Runs the responses to one guess, starting with the player after the guesser. |
-| `config`: [`isolated-config`](deliverable3/interaction4/config/isolated-config-pseudocode.md) | Only for testing. Runs the final-answer, the guessing-response or the guess flow on its own, at different scales. It holds no game rules. |
-| `config`: [`connected-config`](deliverable3/interaction4/config/connected-config-pseudocode.md) | Only for testing. Runs whole matches between a client and random opponents, at different scales. It holds no game rules. |
-| `config`: [`item-distribution`](deliverable3/interaction4/config/item-distribution-pseudocode.md) | Draws the Final Answer Set and gives each player a Player Set. |
+| [`action`](deliverable4/interaction1/action/action-pseudocode.md) | Defines what every action has in common: who must act, who submits the move, whether there is a choice, and what is required next. |
+| [`guess`](deliverable4/interaction1/guess/guess-pseudocode.md) | Checks a player's guess, requires the other players to respond, and decides who knows what about its outcome. |
+| [`guessing-response`](deliverable4/interaction1/guessing-response/guessing-response-pseudocode.md) | Decides how a player may respond to a guess: show one matching item or skip. |
+| [`item-collection`](deliverable4/interaction1/item-collection/item-collection-pseudocode.md) | Defines the Global Item Set, its subsets and the Remaining Item Set, and keeps subsets from overlapping. |
+| [`final-answer`](deliverable4/interaction1/final-answer/final-answer-pseudocode.md) | Judges a player's single final answer and gives the win or lose outcome. The core rule of the game. |
+| [`randomness`](deliverable4/interaction1/randomness/randomness-pseudocode.md) | Picks distinct items at random from the Global Item Set. |
+| `turn`: [`turn-flow`](deliverable4/interaction1/turn/turn-flow-pseudocode.md) | Runs the main turns of a match, each with a guess or a Final Answer, until there is one winner. Gives each player only what they may know. |
+| `turn`: [`sub-turn`](deliverable4/interaction1/turn/sub-turn-pseudocode.md) | Runs the responses to one guess, starting with the player after the guesser. |
+| `config`: [`isolated-config`](deliverable4/interaction1/config/isolated-config-pseudocode.md) | Only for testing. Runs the final-answer, the guessing-response or the guess flow on its own, at different scales. It holds no game rules. |
+| `config`: [`connected-config`](deliverable4/interaction1/config/connected-config-pseudocode.md) | Only for testing. Runs whole matches between a client and random opponents, at different scales. It holds no game rules. |
+| `config`: [`item-distribution`](deliverable4/interaction1/config/item-distribution-pseudocode.md) | Draws the Final Answer Set and gives each player a Player Set. |
 
-To check the test cases of this delivery, see the [test case review](https://claude.ai/artifact/Nfrc1HYx596RknoB7Pnsof).
+To see which functions are pure and where the state is at the start of this delivery, see the [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers).
 
-The full step-by-step reasoning of the earlier deliveries is in the [`delivery1` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery1) and the [`delivery2` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery2). To check the test cases of delivery 2, see its [test case review](https://claude.ai/artifact/JRxG2WuYJehRM1qNEddtZM).
+The full step-by-step reasoning of the earlier deliveries is in the [`delivery1` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery1), the [`delivery2` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery2) and the [`delivery3` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery3). To check their test cases, see the test case reviews of [delivery 2](https://claude.ai/artifact/JRxG2WuYJehRM1qNEddtZM) and [delivery 3](https://claude.ai/artifact/Nfrc1HYx596RknoB7Pnsof).
 
 The shared terms and naming rules are in [vocabulary.md](vocabulary.md).
 
