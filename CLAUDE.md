@@ -34,11 +34,12 @@ deliverableN/
 
 - Each deliverable has a `README.md` in its root folder that summarizes the deliverable. The last interaction of a deliverable is its output.
 
-- `moduleX-pseudocode.md` holds the module's pseudocode, including its test cases. A module may have more than one file, each named after what it holds and with its own test cases. For example, the module `config` has `isolated-config-pseudocode.md` and `connected-config-pseudocode.md`.
-- **Every interaction must contain a copy of every `*-pseudocode.md` from the previous interaction**, even if it is unchanged. Duplicates are expected. Each interaction folder is then complete on its own.
+- `moduleX-pseudocode.md` holds the module's pseudocode, including its test cases. A module may have more than one file, each named after what it holds and with its own test cases. For example, the module `turn` has `turn-pseudocode.md`, `main-turn-pseudocode.md`, `sequential-main-turn-pseudocode.md` and `sub-turn-pseudocode.md`.
+- Files about the same concept share one module folder. A module with only one file is fine.
+- **Every interaction must contain a copy of every `*-pseudocode.md` from the previous interaction**, even if it is unchanged, except a module that the user decided to remove. Duplicates are expected. Each interaction folder is then complete on its own.
 - A module file may be **created** or **modified** in an interaction. Never delete a previous interaction's files. Each interaction is a snapshot of the decisions taken at that point.
 - Modules are named in the ubiquitous language of the domain (for example `combat`, `inventory`, `turn-order`).
-- Every folder inside an interaction is a module. Do not create helper, tool, or scenario folders; a client or test tool is a module too (for example `config`).
+- Every folder inside an interaction is a module. Do not create helper, tool, or scenario folders; a client or test tool is a module too (for example `scale-run`).
 
 ## intent.md
 
