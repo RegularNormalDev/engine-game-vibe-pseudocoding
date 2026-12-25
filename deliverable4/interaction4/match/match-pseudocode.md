@@ -109,6 +109,7 @@ There are 3 players and it is position 1's turn, unless stated otherwise. `mainA
 | V15 | V11 | 2 sees that only `Skip` is allowed, and 1 and 3 see no allowed moves |
 | V16 | position 1 guessed `[7, 8]`, and position 2 skipped | 3 sees that `Show 7` and `Show 8` are allowed, and 1 and 2 see no allowed moves |
 | V17 | a new match, and V13 | Nobody sees allowed moves: a main action is picked from the available ones |
+| V18 | V11, so a sub turn is open. Viewer 2 changes everything in what they got | The match does not change: the open sub turn is a copy too |
 
 ### 3.4 The match passed in stays as it was
 
@@ -233,7 +234,7 @@ function visibleSubTurn(subTurn):                # the same for every player
     if subTurn is none:
         return none
     return SubTurnView {
-        mainAction: subTurn.mainAction,
+        mainAction: copy of subTurn.mainAction,
         mainMove: copy of subTurn.mainMove,
         actedPositions: position of each of subTurn.moves,
         currentActor: currentActor(subTurn)

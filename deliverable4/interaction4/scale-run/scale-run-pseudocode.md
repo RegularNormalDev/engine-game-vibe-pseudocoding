@@ -51,6 +51,7 @@ When `a` must respond and the case does not say how, they send the first of thei
 | R9 | `completeGame([a, b])` with only `GuessAction` and `mainTurnLimit: 1`; 2 and 3 players | 2 reports: the first with no bots, and the second with 1 |
 | R10 | R5 with the same fixed random numbers, twice | Identical reports |
 | R11 | any run | Each report has its sizes, every set, every main turn with its full outcome, and what each player of the client sees at the end |
+| R12 | R6 with a `randomInteger` that always returns the lowest value, twice | Identical reports, with the sets as they were distributed: `[1, 2]` for the Final Answer Set, `[3, 4]` for position 1, and so on. If `Ask` counts how often it was played, the reports are different. If `Ask` changes a set, the sets are different. So a client can find an action that is not pure |
 
 ### 3.2 Invalid input
 

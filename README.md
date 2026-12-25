@@ -33,7 +33,7 @@ Each step is summarized in the [delivery README](deliverable4/README.md), and th
 
 To check the test cases of this delivery, see the [test case review](https://claude.ai/artifact/Y7gSQDTuz5ZDyD4noYnh9T).
 
-To see which functions are pure and where the state is at the start of this delivery, see the [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers).
+To see which functions are pure and where the state is, now and at the start of this delivery, see the [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers).
 
 The full step-by-step reasoning of the earlier deliveries is in the [`delivery1` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery1), the [`delivery2` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery2) and the [`delivery3` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery3). To check their test cases, see the test case reviews of [delivery 2](https://claude.ai/artifact/JRxG2WuYJehRM1qNEddtZM) and [delivery 3](https://claude.ai/artifact/Nfrc1HYx596RknoB7Pnsof).
 

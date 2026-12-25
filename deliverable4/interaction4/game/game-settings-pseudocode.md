@@ -63,6 +63,7 @@ These are not part of the Engine. They show what a client can build:
 
 - A client can add its own main action to `mainActions`, with its chained action if it needs one. No file of the Engine changes.
 - The settings are refused if the action is incomplete, before anything starts.
+- The functions of the action must be pure, as the blueprint of `action` says. The Engine cannot check that.
 
 ## 3. Test cases
 

@@ -4,7 +4,7 @@ Delivery 4 starts from the output of delivery 3. It works on a real turn mechani
 
 The idea behind it is "functional core, imperative shell": the rules are pure functions, and only `GameSession`, around them, holds state.
 
-**Starting point:** the [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers) shows, for the output of delivery 3, which functions are pure and where the state is.
+**Where the state is:** the [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers) shows which functions are pure and where the state is now. It also compares that with the end of delivery 3, the starting point.
 
 | Interaction | What it did |
 |---|---|

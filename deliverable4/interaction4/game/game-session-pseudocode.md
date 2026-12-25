@@ -112,7 +112,7 @@ The session starts at time 100, and every call is at 100 unless a case says anot
 | V1 | M1 | `b` asks | They see the guess `[7, 9]` by position 1, and that they must act: they know what to respond to, and that only `Skip` is allowed |
 | V2 | M1, and `b` sent `Skip` | `c` asks | They see that 2 has acted and that 3 must act, but not what 2 sent |
 | V3 | M2 | `a`, `b` and `c` ask | `a` and `c` see that `7` was shown, and `b` sees `Hidden`. The sets are `Hidden` for all three |
-| V4 | any session | a player changes everything in the view that they got | The game does not change |
+| V4 | any session, also one with an open sub turn, such as M1 | a player changes everything in the view that they got | The game does not change |
 | V5 | M3 | each player asks | The sets are still `Hidden`: in the complete game, nobody ever sees the Player Set of another player |
 | V6 | M3 with `showSetsAtEnd: true` | each player asks, before and after the game is over | Before, the sets are `Hidden`. After, all three see every set |
 

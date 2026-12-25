@@ -57,6 +57,8 @@ A module that defines an action states:
 4. For a main action, `canEndMatch` and five functions: `acceptMainMove`, `outcomeOf`, `statusAfter`, `outcomeSeenBy` and `randomMainMove`. `main-turn` uses the first three functions, `match` the next one, and `bot` the last one, and also `canEndMatch`.
 5. For a chained action, three functions: `allowedMoves`, `acceptChainedMove` and `endsSubTurn`. `sub-turn` uses them.
 
+All these functions are rules, also the ones of an action that a client adds. Each one returns its result and changes nothing it receives. Only `randomMainMove` makes a random choice, and only with the `randomInteger` it gets. The Engine cannot check this, because it cannot look inside a function, so it is up to whoever writes the action. A run with `scale-run` helps to find a mistake (see R12 there).
+
 ## 3. Test cases
 
 Written before the behavior. Each case is given / when / then. Cases are split into kinds, tested differently:
