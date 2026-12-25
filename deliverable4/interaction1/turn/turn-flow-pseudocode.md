@@ -12,7 +12,7 @@ Decide whose main turn it is, let that player guess or give a Final Answer, and 
 |---|---|---|
 | Who plays first, and in what order | `startMatch`, `advanceTurn`, `currentPlayer`, `playerAt`, `Player` | Position 1 always starts. Only eliminated players are skipped: there is no status for a player who left |
 | One main action per turn | `playMainAction`, `startMainTurn`, `ChosenAction`, `InvalidMainAction` | There is no time limit, and nobody can pass their turn. After an invalid choice, the player can try again as often as they want |
-| How a match ends | `playFinalAnswerTurn`, `isMatchOver` | Only a winner ends it. If nobody ever gives a Final Answer, the match never ends |
+| How a match ends | `playFinalAnswerTurn`, `matchWithStatus`, `isMatchOver` | Only a winner ends it. If nobody ever gives a Final Answer, the match never ends |
 | The main turn waits for the responses to a guess | `startGuessTurn`, `respondToGuess`, `continueGuessTurn` | It waits for as long as a player takes. For an eliminated player, the engine responds at once |
 | What each player knows | `matchSeenBy`, `playedTurnSeenBy`, `PlayerView`, `PlayedTurn` | Every finished turn stays visible, so nobody has to remember anything. Eliminated players see the same as the others |
 | Who keeps the match and its sets | `Match` | The match does not keep its `Partition`. Today a config keeps it and passes it in each time |
@@ -32,6 +32,7 @@ Decide whose main turn it is, let that player guess or give a Final Answer, and 
 - The match does not own the sets of items. Its functions receive the `Partition` (see `item-collection`).
 - Modules are client-agnostic. Every choice of a player is an input, the same way for every position.
 - An invalid choice raises an error and changes nothing, so the same player still has to choose.
+- Every move gives a new match, and the match that was passed in stays as it was. The caller goes on with the new one.
 
 ### A turn with a Final Answer
 
@@ -65,7 +66,7 @@ Decide whose main turn it is, let that player guess or give a Final Answer, and 
 
 Written before the behavior. Each case is given / when / then. Cases are split into three kinds, tested differently:
 
-- **Results (F, M, V):** the match state changes as the rules say, or a player sees what they may know.
+- **Results (F, M, V, U):** the returned match is as the rules say, a player sees what they may know, or the match that was passed in stays as it was.
 - **Invalid input (I):** an error is raised, and nothing changes.
 - **Precondition failures (P):** an `assert` fails. The caller broke the contract; this never happens in a correct game.
 
@@ -78,7 +79,9 @@ In all cases the partition `P` has:
 
 There are 3 players and it is position 1's turn, unless stated otherwise.
 
-In sections 3.2 to 3.5, "guesses" and "gives the Final Answer" mean `playMainAction` with that `ChosenAction`, and "responds" means `respondToGuess`.
+In sections 3.2 to 3.6, "guesses" and "gives the Final Answer" mean `playMainAction` with that `ChosenAction`, and "responds" means `respondToGuess`.
+
+When a case has several moves, each one is played on the match that the one before returned, unless stated otherwise.
 
 ### 3.1 Turns with a Final Answer
 
@@ -132,7 +135,20 @@ In sections 3.2 to 3.5, "guesses" and "gives the Final Answer" mean `playMainAct
 | V6 | two matches: `P`, and one with Final Answer Set `[1, 9]` where position 3 holds `[7, 10]`. In both, position 1 guessed `[5, 7]` and position 2 showed `5`. Viewer 1 | Exactly the same in both matches: nothing tells position 1 which one they are in |
 | V7 | position 1 guessed `[5, 7]` and position 2 showed `5`. Viewer 1 changes everything in what they got | The match does not change: a player only gets copies |
 
-### 3.5 Invalid input
+### 3.5 The match passed in stays as it was
+
+`Then` says what the returned match is. In every case, the match passed in is also compared with how it was before the call: nothing in it is different.
+
+| # | Given | When | Then (the returned match) |
+|---|---|---|---|
+| U1 | position 1 is `Eliminated`, current is 2 | `advanceTurn` | Current is position 3. In the match passed in, it is still 2 |
+| U2 | a new match | `playFinalAnswerTurn` with the incorrect answer `[1, 3]` | Position 1 is `Eliminated`, one turn is kept, and current is 2. In the match passed in, everyone is `Active`, no turn is kept, and current is 1 |
+| U3 | a new match | `startGuessTurn` with `[5, 7]` | A sub turn is open and position 2 is asked. The match passed in has no sub turn |
+| U4 | position 1 guessed `[7, 9]`, so position 2 is asked | `respondToGuess` with `Skip` | Position 2 skipped and position 3 is asked. In the match passed in, nobody has responded and position 2 is still asked |
+| U5 | position 2 is `Eliminated`, and `subTurn` is a round that just started, for the guess `[5, 9]` by position 1 | `continueGuessTurn` | The engine showed `5`, the turn is kept, and it is position 3's turn. In the match passed in, the round is still open, with no responses |
+| U6 | a new match | `playMainAction` twice on this same match: with the guess `[5, 7]`, and with the Final Answer `[1, 2]` | Two different matches: in one, position 2 is asked. In the other, position 1 is the `Winner`. A move can be tried without spoiling the match |
+
+### 3.6 Invalid input
 
 | # | Given | When | Then (error) |
 |---|---|---|---|
@@ -141,7 +157,7 @@ In sections 3.2 to 3.5, "guesses" and "gives the Final Answer" mean `playMainAct
 | I7 | position 1 guessed `[5, 1]`, so position 2 is asked | position 2 responds `Skip` | `InvalidResponse`; position 2 is still asked |
 | I8 | a new match | position 1 picks `GuessingResponseAction` | `InvalidMainAction` (a main action is a guess or a Final Answer); it is still position 1's turn |
 
-### 3.6 Precondition failures
+### 3.7 Precondition failures
 
 | # | Given | When | Then (assert fails) |
 |---|---|---|---|
@@ -190,9 +206,17 @@ function currentPlayer(match):
 function advanceTurn(match):                     # to the next Active player, going around
     for each position in positionsAfter(match.currentPosition, size(match.players)):
         if playerAt(match, position).status is Active:
-            match.currentPosition = position
-            return match
+            return copy of match with currentPosition: position
     # always found: a match that is not over has at least 2 Active players
+
+function matchWithStatus(match, position, status):    # the same match, where the player at position has this status
+    players = empty list
+    for each player in match.players:
+        if player.position is equal to position:
+            append copy of player with status: status to players
+        else:
+            append player to players
+    return copy of match with players: players
 
 function playMainAction(match, partition, chosen, randomInteger):    # chosen: the ChosenAction of the current player
     if chosen.kind is GuessAction:
@@ -214,22 +238,21 @@ function startMainTurn(match, kind):             # what both main actions check 
 function playFinalAnswerTurn(match, partition, finalAnswer):
     action = startMainTurn(match, FinalAnswerAction)
 
-    # InvalidFinalAnswer, if raised here, propagates before anything changes
+    # InvalidFinalAnswer, if raised here, propagates: there is no new match
     outcome = outcomeOfFinalAnswer(partition, finalAnswer)
 
-    append PlayedTurn { action, move: copy of finalAnswer, outcome } to match.playedTurns
-    player = currentPlayer(match)
+    turn = PlayedTurn { action, move: copy of finalAnswer, outcome }
+    afterAnswer = copy of match with playedTurns: match.playedTurns followed by [turn]
     if outcome is Won:
-        player.status = Winner
-        return match                             # match over; no automatic win for anyone else
+        return matchWithStatus(afterAnswer, match.currentPosition, Winner)     # match over; no automatic win for anyone else
 
-    player.status = Eliminated
-    remainingPlayerCount = count of players with status Active  # never 0, and no Winner exists here
-    if outcomeForRemainingPlayers(remainingPlayerCount) is Won:
-        set the one Active player's status to Winner
-        return match                             # match over: that player does not need to answer
+    afterElimination = matchWithStatus(afterAnswer, match.currentPosition, Eliminated)
+    activePlayers = every player in afterElimination.players with status Active    # never empty, and no Winner exists here
+    if outcomeForRemainingPlayers(size(activePlayers)) is Won:
+        lastPlayer = the only one of activePlayers
+        return matchWithStatus(afterElimination, lastPlayer.position, Winner)  # match over: that player does not need to answer
 
-    return advanceTurn(match)
+    return advanceTurn(afterElimination)
 ```
 
 ### A turn with a guess
@@ -238,34 +261,31 @@ function playFinalAnswerTurn(match, partition, finalAnswer):
 function startGuessTurn(match, partition, guess, randomInteger):
     guessAction = startMainTurn(match, GuessAction)
 
-    # InvalidGuess, if raised here, propagates before anything changes
-    match.subTurn = startGuessingResponseRound(partition, guessAction, guess, size(match.players))
+    # InvalidGuess, if raised here, propagates: there is no new match
+    round = startGuessingResponseRound(partition, guessAction, guess, size(match.players))
 
-    return continueGuessTurn(match, partition, randomInteger)
+    return continueGuessTurn(copy of match with subTurn: round, partition, randomInteger)
 
 function respondToGuess(match, partition, response, randomInteger):    # the response of the player who is asked now
     assert match.subTurn is not none
 
-    # InvalidResponse, if raised here, propagates before anything changes
-    match.subTurn = playGuessingResponseTurn(match.subTurn, partition, response)
+    # InvalidResponse, if raised here, propagates: there is no new match
+    round = playGuessingResponseTurn(match.subTurn, partition, response)
 
-    return continueGuessTurn(match, partition, randomInteger)
+    return continueGuessTurn(copy of match with subTurn: round, partition, randomInteger)
 
 function continueGuessTurn(match, partition, randomInteger):           # after the guess, and after each response
-    while isGuessingResponseRoundOver(match.subTurn) is false:
-        responder = playerAt(match, currentResponder(match.subTurn))
+    round = match.subTurn
+    while isGuessingResponseRoundOver(round) is false:
+        responder = playerAt(match, currentResponder(round))
         if moveSubmitter(responder.status is Eliminated) is Actor:
-            return match                         # wait for this player's own response
-        response = randomResponse(match.subTurn, partition, randomInteger)    # the engine responds for an eliminated player
-        match.subTurn = playGuessingResponseTurn(match.subTurn, partition, response)
+            return copy of match with subTurn: round     # wait for this player's own response
+        response = randomResponse(round, partition, randomInteger)     # the engine responds for an eliminated player
+        round = playGuessingResponseTurn(round, partition, response)
 
-    append PlayedTurn {
-        action: match.subTurn.guessAction,
-        move: match.subTurn.guess,
-        outcome: outcomeOfGuessingResponseRound(match.subTurn)
-    } to match.playedTurns
-    match.subTurn = none
-    return advanceTurn(match)
+    turn = PlayedTurn { action: round.guessAction, move: round.guess, outcome: outcomeOfGuessingResponseRound(round) }
+    afterGuess = copy of match with subTurn: none, playedTurns: match.playedTurns followed by [turn]
+    return advanceTurn(afterGuess)
 ```
 
 ### Who knows what

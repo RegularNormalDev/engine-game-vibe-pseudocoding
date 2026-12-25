@@ -8,7 +8,7 @@ The idea behind it is "functional core, imperative shell": the rules are pure fu
 
 | Interaction | What it did |
 |---|---|
-| [1](interaction1/intent.md) | Started from the output of delivery 3, with no rule changed. |
+| [1](interaction1/intent.md) | Started from the output of delivery 3 and made the rules pure: a move now returns a new match and leaves the old one as it was. The game plays the same. |
 
 Interaction 1 is the current output.
 

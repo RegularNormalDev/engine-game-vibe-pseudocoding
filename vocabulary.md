@@ -1,6 +1,6 @@
 # Vocabulary
 
-The shared words of the engine. Use these names when talking about the game and when writing pseudocode. They match delivery 3, interaction 4.
+The shared words of the engine. Use these names when talking about the game and when writing pseudocode. They match delivery 4, interaction 1.
 
 **How to use it.** Read this before naming anything. Add a new term here before using it in pseudocode. "Do not use" lists words that cause confusion. "In Clue-like games" is for comparison only, never a name to use.
 
@@ -55,7 +55,7 @@ The shared words of the engine. Use these names when talking about the game and 
 |---|---|---|---|---|
 | Match | All the main turns, until there is one winner. | `Match`, `startMatch`, `isMatchOver` | game, round | |
 | Player | A seat in a match, identified by its position. | `Player`, `position`, `playerAt`, `currentPlayer` | user | |
-| Status | Where a player stands in a match. | `Active`, `Eliminated`, `Winner` | alive, out | |
+| Status | Where a player stands in a match. | `Active`, `Eliminated`, `Winner`, `matchWithStatus` | alive, out | |
 | Turn order | Positions 1 to N, and then 1 again. Main turns skip eliminated players. | `currentPosition`, `advanceTurn`, `positionsAfter` | cycle | |
 | Main turn | The turn on which a player picks one main action. | `startMainTurn`, `playMainAction`, `startGuessTurn`, `continueGuessTurn`, `playFinalAnswerTurn` | round | |
 | Sub turn | The turns in which the other players do a chained action. The main turn waits. Today it is always a Guessing Response Round. | `subTurn`, `respondToGuess` | | |

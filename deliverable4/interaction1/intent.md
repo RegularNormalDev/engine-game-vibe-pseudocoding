@@ -2,39 +2,44 @@
 
 ## 1. Goal
 
-Start delivery 4 from the output of delivery 3. For now this is the baseline: the 11 pseudocode files are exact copies of delivery 3, interaction 4, and no rule changes. The step-by-step history of delivery 3 is in the `delivery3` branch.
+Start delivery 4 from the output of delivery 3, and make the rules pure: no rule changes the match it receives. The game plays exactly as before. The step-by-step history of delivery 3 is in the `delivery3` branch.
 
 ## 2. Priorities
 
 Delivery 4 works on two things: a real turn mechanism, and the most basic Engine Wrapper, which starts a match from the game settings and holds its state.
 
-1. A clean baseline first, so that every later change can be compared with delivery 3.
-2. Then the rules become pure functions, with no change in how the game plays.
-3. The turn mechanism and the wrapper come after that, on top of pure rules.
+1. The files of delivery 3 first, copied as they were, so that every change can be compared with them.
+2. Then the pure rules, before any new rule, so that the turn mechanism is written once, in the final style.
+3. The turn mechanism and the wrapper come in the next interactions.
 
 ## 3. Modules
 
-All of them come from delivery 3, unchanged. Where a file says that "the next delivery" must review something, it means this one.
+All of them come from delivery 3. Only `turn` changed. Where a file says that "the next delivery" must review something, it means this one.
 
-| Module | Responsibility | In this delivery |
+| Module | Change | Responsibility |
 |---|---|---|
-| `turn`: `turn-flow` | Whose main turn it is, what a guess or a Final Answer does to the match, and what each player may know of it. | To review: it has the simplest rules |
-| `turn`: `sub-turn` | Who responds to a guess, in what order, and when that ends. | To review: it has the simplest rules |
-| `config`: `item-distribution` | Draws the Final Answer Set and gives each player a Player Set, from the set sizes. | To review, as part of the game settings |
-| `config`: `connected-config` | Plays whole matches between a client and random opponents, and reports them. | Only for testing |
-| `config`: `isolated-config` | Builds and runs scenarios for one flow at a time: Final Answer, guessing response or guess. | Only for testing |
-| `action` | What every action has in common: who must act, who submits the move, whether there is a choice, and which action is required next. | Stays |
-| `guess` | Checks a guess, requires the responses, and decides who knows what about its outcome. | Stays |
-| `guessing-response` | Decides the allowed responses to a guess and rejects any other. | Stays |
-| `final-answer` | Judges a player's single final answer and gives the outcome. | Stays |
-| `item-collection` | Defines the Global Item Set, its subsets and the Remaining Item Set, and keeps them from overlapping. | Stays |
-| `randomness` | Picks distinct items at random from the Global Item Set. | Stays |
+| `turn`: `turn-flow` | Modified: 6 functions return a new match, `matchWithStatus` is new, and so are the test cases U1 to U6 | Whose main turn it is, what a guess or a Final Answer does to the match, and what each player may know of it. |
+| `turn`: `sub-turn` | Modified: `playGuessingResponseTurn` returns a new round, and the test case G14 is new | Who responds to a guess, in what order, and when that ends. |
+| `action` | Unchanged | What every action has in common: who must act, who submits the move, whether there is a choice, and which action is required next. |
+| `guess` | Unchanged | Checks a guess, requires the responses, and decides who knows what about its outcome. |
+| `guessing-response` | Unchanged | Decides the allowed responses to a guess and rejects any other. |
+| `final-answer` | Unchanged | Judges a player's single final answer and gives the outcome. |
+| `item-collection` | Unchanged | Defines the Global Item Set, its subsets and the Remaining Item Set, and keeps them from overlapping. |
+| `randomness` | Unchanged | Picks distinct items at random from the Global Item Set. |
+| `config`: `item-distribution` | Unchanged | Draws the Final Answer Set and gives each player a Player Set, from the set sizes. |
+| `config`: `connected-config` | Unchanged | Only for testing. Plays whole matches between a client and random opponents, and reports them. |
+| `config`: `isolated-config` | Unchanged | Only for testing. Builds and runs scenarios for one flow at a time: Final Answer, guessing response or guess. |
 
 ## 4. Decisions
 
-New rule:
+New rules:
 
-- **D62. Functional core, imperative shell.** The rules are pure functions over plain records: they receive what they need, return the result, and change nothing they receive. One stateful wrapper around them holds the match. The [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers) shows the starting point: 37 of the 50 rule functions are pure, 6 only take a random number, and 7 still change the match or the round in place. No module is the wrapper yet: the two test configs do its job.
+- **D62. Functional core, imperative shell.** The rules are pure functions over plain records: they receive what they need, return the result, and change nothing they receive. One stateful wrapper around them holds the match. No module is the wrapper yet: the two test configs do its job. The [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers) shows where the state was at the end of delivery 3.
+- **D63. A move gives a new match.** The 7 functions that wrote on the match or the round now return a new one, and the one passed in stays as it was. So a move can be tried without spoiling the match, and an invalid move cannot leave it half changed. Of the 51 rule functions, 41 are pure, and the other 10 only take a random number, which is passed in. In delivery 3, 37 of 50 were pure.
+- **D64. Copies.** Changing a copy never changes the original, or the other way around. This prevents accidental changes. Protection against hacking is left out for now.
+- **D65. Order.** A list always keeps the order in which it was made, because a random number picks a place in the list, not an item. Otherwise the same random numbers could give a different match. Order still does not matter when items are compared.
+
+D64 and D65 apply to every module, so they are in the pseudocode conventions of `CLAUDE.md`.
 
 Changed rule:
 

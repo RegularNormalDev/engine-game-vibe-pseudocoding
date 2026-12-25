@@ -29,6 +29,7 @@ In a sub turn the other players do a chained action while the main turn waits (s
 - The first `Show` ends the round. Later players are not asked, even if they hold a guessed item.
 - If the last player skips, the round ends with nothing shown.
 - The round only collects the responses. `guess` gives the outcome from them.
+- Every response gives a new round, and the round that was passed in stays as it was.
 - A round has no winner and no loser, and eliminates no one.
 - The round does not know who is eliminated. `turn-flow` does, and there the engine responds for those players with a random allowed response.
 
@@ -36,11 +37,13 @@ In a sub turn the other players do a chained action while the main turn waits (s
 
 Written before the behavior. Each case is given / when / then. Cases are split into three kinds, tested differently:
 
-- **Results (G):** the round goes on or ends as the rules say.
+- **Results (G):** the round goes on or ends as the rules say, and the round that was passed in stays as it was.
 - **Invalid input (I):** an error from `guess` or `guessing-response` propagates, and nothing changes.
 - **Precondition failures (P):** an `assert` fails. The caller broke the contract; this never happens in a correct game.
 
 In all cases the partition `P` has Global Item Set `[1, 2, ..., 10]`, Final Answer Set `[1, 2]`, and Player Sets `[3, 4]` (position 1), `[5, 6]` (position 2), `[7, 8]` (position 3) and `[9, 10]` (position 4). There are 4 players and position 1 is the guesser, unless stated otherwise.
+
+When a case has several responses, each one is played on the round that the one before returned.
 
 ### 3.1 Results
 
@@ -71,6 +74,12 @@ The responses come from the players who are asked, in order. The outcome is `out
 |---|---|---|---|
 | G12 | `[5, 6]`; `randomInteger` returns the lowest value, then the highest | `randomResponse(round, P, randomInteger)` twice | `Show 5`, then `Show 6`. The round does not change, because nobody has responded yet |
 | G13 | `[5, 1]`, then `[7, 1]` | `randomResponse(round, P, randomInteger)` for each | `Show 5`, then `Skip`: the only allowed response each time |
+
+**The round passed in stays as it was**
+
+| # | Given (guess) | When | Then |
+|---|---|---|---|
+| G14 | `[7, 1]` | `playGuessingResponseTurn(round, P, Skip)` | In the returned round, position 2 skipped and position 3 is asked. In the round passed in, there is no response and position 2 is still asked |
 
 ### 3.2 Invalid input
 
@@ -130,11 +139,10 @@ function currentResponder(round):                    # the position of the playe
 function playGuessingResponseTurn(round, partition, response):
     position = currentResponder(round)
 
-    # InvalidResponse, if raised here, propagates before anything changes
+    # InvalidResponse, if raised here, propagates: there is no new round
     accepted = acceptResponse(partition, position, round.guess, response)
 
-    append PlayerResponse { position, response: accepted } to round.responses
-    return round
+    return copy of round with responses: round.responses followed by [PlayerResponse { position, response: accepted }]
 
 function randomResponse(round, partition, randomInteger):    # one allowed response of the player who is asked now
     allowed = allowedResponses(matchingItems(partition, currentResponder(round), round.guess))

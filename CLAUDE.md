@@ -61,6 +61,8 @@ This file is how the project remembers what was prioritized and how the system w
   2. **Test cases**: given / when / then, written before the behavior.
   3. **Pseudocode**: the implementation of the behavior.
 - Describe data as plain records, for example `Player { name, health, position }`.
+- **Copies**: changing a copy never changes the original, or the other way around. `copy of match with currentPosition: 2` is a new match where only that value is different. The original stays as it was.
+- **Order**: a list always keeps the order in which it was made, because a random number picks a place in the list, not an item. When a rule says that order does not matter, it is only about comparing items.
 
 ## Working agreement
 
