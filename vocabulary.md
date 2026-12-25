@@ -1,6 +1,6 @@
 # Vocabulary
 
-The shared words of the engine. Use these names when talking about the game and when writing pseudocode. They match delivery 4, interaction 2.
+The shared words of the engine. Use these names when talking about the game and when writing pseudocode. They match delivery 4, interaction 3.
 
 **How to use it.** Read this before naming anything. Add a new term here before using it in pseudocode. "Do not use" lists words that cause confusion. "In Clue-like games" is for comparison only, never a name to use.
 
@@ -17,8 +17,8 @@ The shared words of the engine. Use these names when talking about the game and 
 | Remaining Item Set | Items left over after a partition; may be empty. | `remainingItemSet`, `computeRemainingItemSet` | leftovers, remaining set | |
 | Partition | The Global Item Set split into subsets that share nothing, plus the Remaining Item Set. | `Partition`, `partitionItemSet`, `findSubset`, `validateItems`, `validateOwner`, `validateSubsetsTogether`, `assertGlobalItemSet` | deal | |
 | Selection | Distinct items drawn at random. | `pickRandomItems`, `drawOneByOne`, `randomInteger` | sample | |
-| Item distribution | Giving each set its items when a match starts: first the Final Answer Set, then a Player Set for each player. | `distributeItems`, `drawFinalAnswerSet`, `distributePlayerSets` | deal, dealing | dealing |
-| Set sizes | How many items and players a match has. All the sets must fit in the Global Item Set. | `SetSizes`, `globalSize`, `finalAnswerSetSize`, `playerCount`, `playerSetSize`, `validateSetSizes`, `validateCommonSizes` | | |
+| Item distribution | Giving each set its items when a game starts: first the Final Answer Set, then a Player Set for each player. | `distributeItems`, `drawFinalAnswerSet`, `distributePlayerSets` | deal, dealing | dealing |
+| Set sizes | How many items and players a game has, from 2 to 8 players. All the sets must fit in the Global Item Set. | `SetSizes`, `globalSize`, `finalAnswerSetSize`, `playerCount`, `playerSetSize`, `validateSetSizes`, `validateCommonSizes`, `MaxPlayers` | | |
 
 ## Actions
 
@@ -28,11 +28,11 @@ The shared words of the engine. Use these names when talking about the game and 
 | Actor | The player who does the action. | `actorPosition`, `currentActor` | | |
 | Move | What is submitted for an action: a Final Answer, a guess or a response. | `move`, `moveSubmitter`, `PlayerMove`, `mainMove` | action | |
 | Allowed move | A move the rules accept at that moment. It may still be incorrect. | `allowedMoves`, `allowedResponses`, `allowedResponsesFor` | correct move | |
-| Main action | The one action a player picks on their turn. Today, a guess or a Final Answer. Each match says which ones it has. | `Main`, `mainActions`, `availableMainActions`, `GuessAction`, `FinalAnswerAction`, `startMainAction`, `ChosenAction`, `acceptMainMove` | | |
-| Chained action | An action that another action requires. Today only the guessing response. | `Chained`, `GuessingResponseAction`, `requiredActions`, `acceptChainedMove`, `playChainedAction`, `randomChainedMove` | sub action | |
+| Main action | The one action a player picks on their turn. Today, a guess or a Final Answer. Each match says which ones it has, and a client can add its own. | `Main`, `mainActions`, `availableMainActions`, `GuessAction`, `FinalAnswerAction`, `startMainAction`, `ChosenAction`, `acceptMainMove`, `canEndMatch`, `randomMainMove`, `randomGuess`, `randomFinalAnswer`, `validateMainAction` | | |
+| Chained action | An action that another action requires. Today only the guessing response. | `Chained`, `GuessingResponseAction`, `requiredActions`, `acceptChainedMove`, `playChainedAction`, `randomChainedMove`, `validateChainedAction` | sub action | |
 | Active action, Passive action | The actor has several allowed moves, or exactly one. | `ActiveAction`, `PassiveAction`, `activeOrPassive` | | |
-| Invalid | Rejected with a reason, and nothing changes. | `Invalid`, `InvalidMainAction`, `InvalidFinalAnswer`, `InvalidGuess`, `InvalidResponse`, `InvalidActor` | wrong, incorrect | |
-| Engine | What applies the rules. It also submits the responses of eliminated players, and of players whose time ran out. | `Engine`, `automaticMove`, `playForEliminated` | bot, server | |
+| Invalid | Rejected with a reason, and nothing changes. `InvalidMove` is the generic error about a move. Each of the others is a more specific one that follows its contract. | `Invalid`, `InvalidMove`, `InvalidMainAction`, `InvalidFinalAnswer`, `InvalidGuess`, `InvalidResponse`, `InvalidActor` | wrong, incorrect | |
+| Engine | What applies the rules. It also submits the responses of eliminated players, and of players whose time ran out. In an isolated game, it plays every position except the one of the client. | `Engine`, `automaticMove`, `playForEliminated`, `playForEngine`, `enginePlayers`, `randomMove` | bot, server | |
 
 ## Guess and Final Answer
 
@@ -61,11 +61,27 @@ The shared words of the engine. Use these names when talking about the game and 
 | Sequential main turn | "I go, you go": one player must act, their move is resolved at once, and then the next player must act. | `SequentialMainTurn`, `positionsToActInSequentialMainTurn`, `playMoveInSequentialMainTurn`, `playOutOfTimeInSequentialMainTurn`, `nextTurnInSequentialMainTurn` | | |
 | Turn order | Positions 1 to N, and then 1 again. Each player gets a random position when a match starts. Main turns skip eliminated players. | `drawPositions`, `randomOrderOf`, `currentPosition`, `advanceTurn`, `positionsAfter` | cycle | |
 | Main turn | The turn on which a player picks one main action. | `playMainAction`, `continueMainTurn`, `finishMainTurn`, `loseMainTurn` | round | |
-| Sub turn | The turns in which the other players do a chained action. The main turn waits. It is always sequential, in every turn type. Today it is always a Guessing Response Round. | `SubTurn`, `subTurn`, `startSubTurn`, `playSubTurnMove`, `endsSubTurn`, `isSubTurnOver` | | |
+| Sub turn | The turns in which the other players do a chained action. The main turn waits. It is always sequential, in every turn type. Today it is always a Guessing Response Round. | `SubTurn`, `subTurn`, `startSubTurn`, `playSubTurnMove`, `endsSubTurn`, `isSubTurnOver`, `SubTurnView`, `visibleSubTurn` | | |
 | Time limit | How long a player may take to act. Optional: one for the main turn and one for each response. | `TimeLimits`, `createTimeLimits`, `currentTimeLimit`, `runOutOfTime`, `OutOfTime` | timeout | |
 | Played turn | A finished main turn, with its move and its outcome. If the time ran out, it has no move. | `PlayedTurn`, `playedTurns`, `matchWithPlayedTurn` | history | |
 | Player view | What one player may know of the match. | `PlayerView`, `matchSeenBy`, `playedTurnSeenBy`, `guessOutcomeSeenBy`, `viewerPosition` | | |
-| Hidden | What a player sees instead of something they may not know: the shown item, or the Final Answer Set. | `Hidden` | | |
+| Hidden | What a player sees instead of something they may not know: the shown item, the Final Answer Set, or the sets of a game. | `Hidden` | | |
+
+## Game session
+
+| Term | Meaning | In pseudocode | Do not use | In Clue-like games |
+|---|---|---|---|---|
+| Client | Whoever uses the Engine, for one or more players: an app, or a test config. | the caller of `game-session` | user | |
+| Game | What a client sets up and plays in one session: a whole match, or an isolated game. | `GameSettings` | match | |
+| Game session | One game, from its start to its end. It is the only part of the Engine that keeps state. | `GameSession`, `startGameSession`, `sendMove`, `viewFor`, `replaceMatch`, `positionsToActIn`, `isGameOver` | wrapper | |
+| Game settings | What the client chooses before a game starts, block by block: the player IDs, the sizes, the main actions, the turn type and the time limits. | `GameSettings`, `validateGameSettings`, `validateBlocks`, `validateWholeMatch`, `validateIsolatedGame`, `setSizesOf` | parameters | |
+| Complete game | The settings of a whole match, ready to play. The client can change any block. | `completeGame` | default game | |
+| Isolated game | One main action on its own, with its chained action if it has one. It ends after one main turn. | `isolatedGame`, `isolatedRole` | demo | |
+| Role | In an isolated game, what the client does: the main action, or the chained action that it requires. | `isolatedRole`: `Main` or `Chained` | | |
+| Player ID | What identifies a player outside the rules, such as a UUID. The rules only see positions. | `playerId`, `playerIds` | name | |
+| Seat | A player ID and its position in one game. | `Seat`, `seats`, `drawSeats`, `positionOfPlayer` | | |
+| Session view | What one player may know of the game: their player view, who must act now and until when. | `SessionView`, `sessionSeenBy` | | |
+| Current time | The time of a call, given by the client. The Engine has no clock. | `now`, `actingSince`, `timeEndsAt`, `applyTime` | timer | |
 
 ## Scenarios, only for testing
 
@@ -76,9 +92,9 @@ These words belong to `config`, which prepares and runs the tests. The engine do
 | Isolated config, Connected config | Tests one flow on its own, or plays a whole match. | `isolated-config`, `connected-config` | | |
 | Flow | The one action a scenario of the isolated config tests. | `flow`: `FinalAnswer`, `GuessingResponse`, `Guess` | mode | |
 | Scenario | One run with given settings: one flow, or one whole match. | `runScenario`, `runFinalAnswerScenario`, `runGuessingResponseScenario`, `runGuessScenario`, `runMatchScenario`, `ScenarioResult`, `MatchScenarioResult`, `Completed`, `seenBy` | test, game | |
-| Settings | What a client chooses for a scenario. | `FinalAnswerConfig`, `GuessingResponseConfig`, `GuessConfig`, `MatchConfig`, `validateFinalAnswerConfig`, `invalidResult`, `invalidMatch` | parameters | |
+| Scenario settings | What a test chooses for a scenario. | `FinalAnswerConfig`, `GuessingResponseConfig`, `GuessConfig`, `MatchConfig`, `validateFinalAnswerConfig`, `invalidResult`, `invalidMatch` | parameters | |
 | Scale run | Many scenarios, one per combination of settings. | `runFinalAnswerScale`, `runGuessingResponseScale`, `runGuessScale`, `runMatchScale`, `runEveryCombination` | batch | |
-| Client | The player who chooses their own moves: position 1, or position 2 in the guessing response flow. | `clientAnswerFor`, `clientGuessFor`, `clientResponseFor`, `clientActionFor`, `mainActionInMatch`, `responseInMatch`, `nextResponse`, `playGuess`, `playNextFinalAnswer`, `playNextMove` | user | |
+| Client's player | The one player for whom the test chooses the moves: position 1, or position 2 in the guessing response flow. The configs call this player "the client". | `clientAnswerFor`, `clientGuessFor`, `clientResponseFor`, `clientActionFor`, `mainActionInMatch`, `responseInMatch`, `nextResponse`, `playGuess`, `playNextFinalAnswer`, `playNextMove` | user | |
 | Opponent | Any other player. They act at random. | `randomOpponentAction`, `OpponentTurnsPerFinalAnswer` | bot | |
 
 ## Words that are easy to confuse
@@ -98,10 +114,15 @@ These words belong to `config`, which prepares and runs the tests. The engine do
 | Main action and Main turn | What the player does, and when they do it. A main action does the same to the match in every turn type. |
 | Available main action and Allowed move | What a player can pick on their turn, and what they can submit for it. |
 | Match and Guessing Response Round | Has a winner, and has none. |
-| Game and Match | What is played, and one time it is played. |
+| Game and Match | What a client sets up and plays in a session, and all the main turns until there is one winner. A whole match is a game, but an isolated game is not a whole match. |
+| Complete game and Isolated game | A whole match, until there is one winner, and one action on its own, for one main turn. |
+| Player and Player ID | The seat, which the rules know by its position, and who sits there. |
+| Client and Player | Whoever uses the Engine, and a seat in a match. One client can play for several players. |
+| Player view and Session view | What a player may know of the match, and the same with who must act and until when. |
+| Invalid move and other errors | A move that the rules reject, so nothing changes, and a mistake in the code of an action, which is never hidden. |
 | Player and Player Set | The seat, and the items held in it. |
 | Remaining Item Set and remaining players | Items left after a partition, and players still Active. |
-| Engine and Opponent | The engine responds for eliminated players, and for players whose time ran out, in every match. Opponents exist only for testing. |
+| Engine and Opponent | The Engine responds for eliminated players, and for players whose time ran out, in every match. It also plays the other positions of an isolated game. Opponents exist only for testing. |
 
 ## Naming rules
 
@@ -111,14 +132,13 @@ These words belong to `config`, which prepares and runs the tests. The engine do
 4. What several flows use has a neutral name: `startMatch`.
 5. One term per concept, and one concept per term.
 6. Records, kinds, statuses and errors are written `LikeThis`; functions and values `likeThis`; modules and files `like-this`.
-7. An error carries the name of what it rejects: `InvalidGuess`, `InvalidResponse`.
+7. An error carries the name of what it rejects: `InvalidGuess`, `InvalidResponse`. If it is about a move, it is an `InvalidMove`.
 
 ## Not built yet
 
 | Term | Meaning |
 |---|---|
 | Item identity | What an item is, beyond its number. |
-| Game settings | What is chosen before a match starts. Today there are only the set sizes. |
 | Simultaneous main turn | "We go", `SimultaneousMainTurn`: several players must act at the same time. Their moves stay hidden until all are in. |
 | Priority | In a simultaneous main turn, the condition that decides whose move is resolved first, and who responds to a guess first. |
 | Player who left | A player who is no longer in the match, without being eliminated. |

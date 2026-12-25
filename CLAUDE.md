@@ -13,7 +13,7 @@ Follow these practices when designing and writing the pseudocode:
 - **Clean Code**: meaningful names, small single-purpose functions, no duplication, clear control flow.
 - **TDD**: for each behavior, write the test-case pseudocode (given / when / then) before the behavior itself.
 - **DDD**: model the game with a ubiquitous language. Name modules after domain concepts, keep rules inside domain objects, and separate the core domain from any I/O or presentation concerns.
-- **Functional core, imperative shell**: the rules are pure functions over plain records. They receive what they need, return the result, and change nothing they receive. Only the wrapper around them holds state.
+- **Functional core, imperative shell**: the rules are pure functions over plain records. They receive what they need, return the result, and change nothing they receive. Only `GameSession`, around them, holds state.
 - **XP**: work in small, incremental steps. Prefer the simplest design that passes the current tests (YAGNI). Refactor as soon as the design shows friction.
 
 ## Folder structure
@@ -34,7 +34,7 @@ deliverableN/
 
 - Each deliverable has a `README.md` in its root folder that summarizes the deliverable. The last interaction of a deliverable is its output.
 
-- `moduleX-pseudocode.md` holds the module's pseudocode, including its test cases. A module may have more than one file, each named after what it holds and with its own test cases. For example, the module `config` has `isolated-config-pseudocode.md`, `connected-config-pseudocode.md` and `item-distribution-pseudocode.md`.
+- `moduleX-pseudocode.md` holds the module's pseudocode, including its test cases. A module may have more than one file, each named after what it holds and with its own test cases. For example, the module `config` has `isolated-config-pseudocode.md` and `connected-config-pseudocode.md`.
 - **Every interaction must contain a copy of every `*-pseudocode.md` from the previous interaction**, even if it is unchanged. Duplicates are expected. Each interaction folder is then complete on its own.
 - A module file may be **created** or **modified** in an interaction. Never delete a previous interaction's files. Each interaction is a snapshot of the decisions taken at that point.
 - Modules are named in the ubiquitous language of the domain (for example `combat`, `inventory`, `turn-order`).
