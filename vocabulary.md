@@ -1,6 +1,6 @@
 # Vocabulary
 
-The shared words of the engine. Use these names when talking about the game and when writing pseudocode. They match delivery 4, interaction 4.
+The shared words of the engine. Use these names when talking about the game and when writing pseudocode. They match delivery 4, interaction 5.
 
 **How to use it.** Read this before naming anything. Add a new term here before using it in pseudocode. "Do not use" lists words that cause confusion. "In Clue-like games" is for comparison only, never a name to use.
 
@@ -17,7 +17,9 @@ The shared words of the engine. Use these names when talking about the game and 
 | Remaining Item Set | Items left over after a partition; may be empty. | `remainingItemSet`, `computeRemainingItemSet` | leftovers, remaining set | |
 | Partition | The Global Item Set split into subsets that share nothing, plus the Remaining Item Set. | `Partition`, `partitionItemSet`, `findSubset`, `validateItems`, `validateOwner`, `validateSubsetsTogether`, `assertGlobalItemSet` | deal | |
 | Selection | Distinct items drawn at random. | `pickRandomItems`, `drawOneByOne` | sample | |
-| Random choice | Any choice that nobody makes. All of them are made in `randomness`, with the random numbers that the client passes in. | `randomInteger`, `pickOneOf`, `isOneTimeIn` | | |
+| Random choice | Any choice that nobody makes. All of them are made in `randomness`, from the random state. Each one also gives the next random state. | `RandomChoice`, `nextRandomInteger`, `pickOneOf`, `isOneTimeIn` | | |
+| Seed | The number that all the random choices of a game follow from. The client gives it when the game starts. The same seed and the same calls give the same game. | `seed`, `validateSeed` | | |
+| Random state | The number that the next random choice comes from. The match keeps it as plain data, and no player ever sees it. Two fixed ones are for tests. | `randomState`, `AlwaysLowest`, `AlwaysHighest` | random source | |
 | Item distribution | Giving each set its items when a game starts: first the Final Answer Set, then a Player Set for each player. | `distributeItems`, `drawFinalAnswerSet`, `distributePlayerSets` | deal, dealing | dealing |
 | Set sizes | How many items and players a game has, from 2 to 8 players. All the sets must fit in the Global Item Set. | `SetSizes`, `globalSize`, `finalAnswerSetSize`, `playerCount`, `playerSetSize`, `validateSetSizes`, `MaxPlayers` | | |
 
@@ -113,6 +115,7 @@ These words belong to `scale-run`, which plays the same game with many sizes. Th
 | Turn type and Main turn | How the main turns of a whole match work, and one of those turns. |
 | Main action and Main turn | What the player does, and when they do it. A main action does the same to the match in every turn type. |
 | Available main action and Allowed move | What a player can pick on their turn, and what they can submit for it. |
+| Seed and Random state | What the client gives when a game starts, and what the match keeps now. The seed is the first random state. |
 | Match and Guessing Response Round | Has a winner, and has none. |
 | Game and Match | What a client sets up and plays in a session, and all the main turns until there is one winner. A game can end before that, when it has a limit of main turns. |
 | Complete game and Tutorial | The only settings that the Engine gives ready to play, and an example of what a client builds from them. |
@@ -144,3 +147,5 @@ These words belong to `scale-run`, which plays the same game with many sizes. Th
 | Priority | In a simultaneous main turn, the condition that decides whose move is resolved first, and who responds to a guess first. |
 | Player who left | A player who is no longer in the match, without being eliminated. |
 | Custom bot | A bot that plays in its own way, for example a smarter one (an AI bot). |
+| Saved game | A game session that is written down, so that the game can go on later. The random state is already plain data. The actions and the turn type are not: they need a name that can be written down. |
+| Secure generator | Random choices that nobody can work out, even with a program. The generator of today is fair, but not secure. |
