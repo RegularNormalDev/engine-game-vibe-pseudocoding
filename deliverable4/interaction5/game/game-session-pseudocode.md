@@ -215,7 +215,7 @@ record Seat        = { playerId, position }
 record GameSession = { settings, partition, match, seats, actingSince }
     # seats: a Seat for each player of the client. The position of a bot has none
     # actingSince: when the time of whoever must act now started
-    # the random state is in the match
+    # match: the latest MatchState (see `match`). The random state is in it
 record SessionView = { player, positionsToAct, timeEndsAt, isGameOver, partition }
     # player: the PlayerView of this player (see `match`)
     # positionsToAct: who must act now. Empty when the game is over

@@ -19,7 +19,7 @@ These rules are still in their simplest form:
 
 - A `Player` is `{ position, status }`. `position` is an integer from 1 to N with no gaps. `status` is `Active`, `Eliminated`, or `Winner`.
 - Name and other player data are out of scope for now.
-- A `Match` has at least 2 players (precondition).
+- A `MatchState` is a match at one moment: its players, whose turn it is, the open sub turn, the finished turns and the random state. It has at least 2 players (precondition). In the pseudocode, `match` is always a `MatchState`.
 - When a match starts, each player gets a random position. These rules only see positions: who has which one is kept in `game-session`.
 - Only a `Winner` ends a match, and a match has exactly one. The match has no limit of turns. A game can stop before there is a winner (see `game-session`), and then its match is not over.
 - The last `Active` player wins at once, without any action, so no match ends with zero winners. This happens only after an elimination, never after another player has won.
@@ -28,7 +28,7 @@ These rules are still in their simplest form:
 - The match keeps every finished main turn, in order.
 - The match keeps the random state for the next random choice, such as the response of an eliminated player (see `randomness`). It is only data. A rule that makes a random choice returns a new match with the next one, as it does with everything else that changes.
 - This module does not decide what a move does (see `main-turn`), or who is next (see `turn`).
-- A change gives a new match, and the match that was passed in stays as it was. The caller goes on with the new one.
+- A change gives a new `MatchState`, and the one that was passed in stays as it was. The caller goes on with the new one. It is the next state of the same match, and that is what "returns a new match" means in every module.
 
 ### Who knows what
 
@@ -142,7 +142,7 @@ record PlayedTurn = { position, action, move, outcome }
     # position: whose main turn it was
     # action, move: none when the time ran out
     # outcome: what the kind of that action gives, or OutOfTime
-record Match      = { mainActions, players, currentPosition, subTurn, playedTurns, randomState }
+record MatchState = { mainActions, players, currentPosition, subTurn, playedTurns, randomState }
     # mainActions: the main ActionKinds of this match
     # currentPosition: whose main turn is played now
     # subTurn: the open SubTurn (see `sub-turn`), or none
@@ -174,7 +174,7 @@ function startMatch(playerCount, mainActions, randomState):
     players = empty list
     for position from 1 to playerCount:
         append Player { position: position, status: Active } to players
-    return Match { mainActions, players, currentPosition: 1, subTurn: none, playedTurns: empty list, randomState }
+    return MatchState { mainActions, players, currentPosition: 1, subTurn: none, playedTurns: empty list, randomState }
 
 function availableMainActions(match):                 # what the current player can pick; a later condition can leave one out
     return match.mainActions

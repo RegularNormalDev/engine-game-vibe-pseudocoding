@@ -56,7 +56,8 @@ The shared words of the engine. Use these names when talking about the game and 
 
 | Term | Meaning | In pseudocode | Do not use | In Clue-like games |
 |---|---|---|---|---|
-| Match | All the main turns, until there is one winner. | `Match`, `startMatch`, `isMatchOver` | game, round | |
+| Match | All the main turns, until there is one winner. | `startMatch`, `isMatchOver` | game, round | |
+| Match state | A match at one moment: its players, whose turn it is, the open sub turn, the finished turns and the random state. It never changes: a move gives the next one. | `MatchState`, `match` | game state, snapshot | |
 | Player | A seat in a match, identified by its position. | `Player`, `position`, `playerAt`, `currentPlayer` | user | |
 | Status | Where a player stands in a match. The outcome of a main action can change the one of the player who did it. | `Active`, `Eliminated`, `Winner`, `matchWithStatus`, `statusAfter`, `statusAfterGuess`, `statusAfterFinalAnswer`, `applyStatus` | alive, out | |
 | Turn | A time in which one or more players must act. It is over when nobody has to act any more. | `positionsToAct`, `submitMove` | | |
@@ -116,6 +117,8 @@ These words belong to `scale-run`, which plays the same game with many sizes. Th
 | Main action and Main turn | What the player does, and when they do it. A main action does the same to the match in every turn type. |
 | Available main action and Allowed move | What a player can pick on their turn, and what they can submit for it. |
 | Seed and Random state | What the client gives when a game starts, and what the match keeps now. The seed is the first random state. |
+| Match and Match state | All of it, from the start to the winner, and how it is at one moment. |
+| Match state and Game session | What the rules receive and return, and what keeps the latest one, together with the sets, the seats and the settings. |
 | Match and Guessing Response Round | Has a winner, and has none. |
 | Game and Match | What a client sets up and plays in a session, and all the main turns until there is one winner. A game can end before that, when it has a limit of main turns. |
 | Complete game and Tutorial | The only settings that the Engine gives ready to play, and an example of what a client builds from them. |

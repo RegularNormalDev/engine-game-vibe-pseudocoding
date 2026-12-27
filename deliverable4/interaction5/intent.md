@@ -17,7 +17,7 @@ Rules that are truly pure. No function receives anything that gives random numbe
 |---|---|---|
 | `randomness` | Modified: the generator, `nextRandomInteger`, the seed, and the two fixed random states. Every choice returns a `RandomChoice` | Makes every random choice of the game. |
 | `item`: `item-distribution` | Modified: receives the random state, and returns the next one with the partition | As in interaction 4. |
-| `match` | Modified: it keeps the random state, and no view shows it | As in interaction 4. |
+| `match` | Modified: it keeps the random state, and no view shows it. The record `Match` is now `MatchState` | As in interaction 4. |
 | `action`: `action`, `guess` and `final-answer` | Modified: a random move is a `RandomChoice`, also in an action that a client adds | As in interaction 4. |
 | `turn`: `sub-turn` | Modified: the moves that the engine chooses come with the next random state | As in interaction 4. |
 | `turn`: `main-turn`, `sequential-main-turn` and `turn` | Modified: they use the random state of the match, so they lose a parameter | As in interaction 4. |
@@ -27,7 +27,7 @@ Rules that are truly pure. No function receives anything that gives random numbe
 | `action`: `guessing-response`; `game`: `game-settings` | Only the text: the random state | As in interaction 4. |
 | `item`: `item-collection` | Unchanged | As in interaction 4. |
 
-`vocabulary.md` has "seed" and "random state" as terms, and "saved game" and "secure generator" as words for later.
+`vocabulary.md` has "seed", "random state" and "match state" as terms, and "saved game" and "secure generator" as words for later.
 
 ## 4. Decisions
 
@@ -42,12 +42,13 @@ New rules:
 - **D117. An invalid move uses up nothing.** The match stays as it was, and so does its random state. Otherwise, a player could send invalid moves until a bot does what they want.
 - **D118. One seed for a scale run.** Every game of the run starts with it. So any game of a report can be repeated on its own, without the ones before it.
 - **D119. What a saved game still needs.** It is not part of this interaction. A copy of a session already goes on exactly like the original, but it cannot be written down yet: the settings and the match have the turn type and the main actions, and those have functions. A saved game will need their names instead. How the time limits go on after a pause is also open.
+- **D120. `MatchState`, not `Match`.** The record holds a match at one moment, and a match is all of it, from the start to the winner. Before, one name meant both. It is not `GameState`, because a game is more than its match: the sets, the seats and the settings are in `GameSession`. The functions keep their names, because they are about the match, and the value is still called `match`.
 
 Changed rules:
 
 - **D4. Reproducible.** The seed is a parameter, so a game can be repeated: the same settings, the same seed and the same calls give the same game. Before, the client passed in a random source, which is a function, with every call.
 - **D62. Functional core, imperative shell.** The rules are pure functions over plain records: they receive what they need, return the result, and change nothing they receive. `game-session` is the stateful shell around them (see D86). The [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers) shows which functions are pure, and where the state is now.
-- **D63. A move gives a new match.** No rule function changes what it receives: a move returns a new match, and the one passed in stays as it was. So a move can be tried without spoiling the match, and an invalid move cannot leave it half changed. All the 93 rule functions are now pure. Before, 25 of them received a random source, so the same input could give another result. Outside the rules, `game-session` has 12 functions. 7 are pure, also the one that starts a session, and 5 change the session they receive.
+- **D63. A move gives a new match.** No rule function changes what it receives: a move returns a new match, which is its next `MatchState` (see D120), and the one passed in stays as it was. So a move can be tried without spoiling the match, and an invalid move cannot leave it half changed. All the 93 rule functions are now pure. Before, 25 of them received a random source, so the same input could give another result. Outside the rules, `game-session` has 12 functions. 7 are pure, also the one that starts a session, and 5 change the session they receive.
 - **D88. A client can add main actions.** It gives its own kind, with a chained action if it needs one, and no file of the Engine changes. An incomplete action is refused before the game starts. Its functions receive every set of items, so it must come from whoever builds the game, not from a player. Its functions must be pure, like the ones of the Engine: they change nothing they receive, and have no random numbers of their own. The one that picks a random move receives the random state, and returns the move with the next one. The Engine cannot check that, but a run with `scale-run` helps to find a mistake. A chained action that requires another one is refused, because it would be ignored.
 - **D91. When a time limit is applied.** The session has no timer: the current time is passed in with every call. Every move and every view first checks whether the time has ended, so asking for a view can change the match. A move that arrives at that moment or later is too late. The next player gets their full time from the call that noticed it, so nobody loses a turn before it could be seen.
 - **D101. Everything random comes from `randomness`.** The other modules say what to choose from, and only pass the random state on.
