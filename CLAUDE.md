@@ -13,6 +13,7 @@ Follow these practices when designing and writing the pseudocode:
 - **Clean Code**: meaningful names, small single-purpose functions, no duplication, clear control flow.
 - **TDD**: for each behavior, write the test-case pseudocode (given / when / then) before the behavior itself.
 - **DDD**: model the game with a ubiquitous language. Name modules after domain concepts, keep rules inside domain objects, and separate the core domain from any I/O or presentation concerns.
+- **Functional core, imperative shell**: the rules are pure functions over plain records. They receive what they need, return the result, and change nothing they receive. Only `GameSession`, around them, holds state.
 - **XP**: work in small, incremental steps. Prefer the simplest design that passes the current tests (YAGNI). Refactor as soon as the design shows friction.
 
 ## Folder structure
@@ -33,11 +34,12 @@ deliverableN/
 
 - Each deliverable has a `README.md` in its root folder that summarizes the deliverable. The last interaction of a deliverable is its output.
 
-- `moduleX-pseudocode.md` holds the module's pseudocode, including its test cases. A module may have more than one file, each named after what it holds and with its own test cases. For example, the module `config` has `isolated-config-pseudocode.md`, `connected-config-pseudocode.md` and `item-distribution-pseudocode.md`.
-- **Every interaction must contain a copy of every `*-pseudocode.md` from the previous interaction**, even if it is unchanged. Duplicates are expected. Each interaction folder is then complete on its own.
+- `moduleX-pseudocode.md` holds the module's pseudocode, including its test cases. A module may have more than one file, each named after what it holds and with its own test cases. For example, the module `turn` has `turn-pseudocode.md`, `main-turn-pseudocode.md`, `sequential-main-turn-pseudocode.md` and `sub-turn-pseudocode.md`.
+- Files about the same concept share one module folder. A module with only one file is fine.
+- **Every interaction must contain a copy of every `*-pseudocode.md` from the previous interaction**, even if it is unchanged, except a module that the user decided to remove. Duplicates are expected. Each interaction folder is then complete on its own.
 - A module file may be **created** or **modified** in an interaction. Never delete a previous interaction's files. Each interaction is a snapshot of the decisions taken at that point.
 - Modules are named in the ubiquitous language of the domain (for example `combat`, `inventory`, `turn-order`).
-- Every folder inside an interaction is a module. Do not create helper, tool, or scenario folders; a client or test tool is a module too (for example `config`).
+- Every folder inside an interaction is a module. Do not create helper, tool, or scenario folders; a client or test tool is a module too (for example `scale-run`).
 
 ## intent.md
 
@@ -60,6 +62,8 @@ This file is how the project remembers what was prioritized and how the system w
   2. **Test cases**: given / when / then, written before the behavior.
   3. **Pseudocode**: the implementation of the behavior.
 - Describe data as plain records, for example `Player { name, health, position }`.
+- **Copies**: changing a copy never changes the original, or the other way around. `copy of match with currentPosition: 2` is a new match where only that value is different. The original stays as it was.
+- **Order**: a list always keeps the order in which it was made, because a random number picks a place in the list, not an item. When a rule says that order does not matter, it is only about comparing items.
 
 ## Working agreement
 
