@@ -8,7 +8,7 @@ This repository is the companion to a series on the YouTube channel [Regular Nor
 
 ## Delivery 4
 
-This branch is where delivery 4 is developed. It starts from the output of delivery 3, where a client can play a whole match against random opponents. It works on two things: a real turn mechanism, instead of the simplest one that made delivery 3 playable, and `GameSession`, the most basic version of what holds the state of a game: it starts one from the game settings, receives the moves of the players, and shows each player only their own view. A client builds any game from the same settings, like Lego blocks: a whole match, one against bots, or a short tutorial of one action. The rules become pure functions, also the ones that make a random choice, and only `GameSession` holds state ("functional core, imperative shell").
+Delivery 4 starts from the output of delivery 3, where a client can play a whole match against random opponents. It works on two things: a real turn mechanism, instead of the simplest one that made delivery 3 playable, and `GameSession`, the most basic version of what holds the state of a game: it starts one from the game settings, receives the moves of the players, and shows each player only their own view. A client builds any game from the same settings, like Lego blocks: a whole match, one against bots, or a short tutorial of one action. The rules become pure functions, also the ones that make a random choice, and only `GameSession` holds state ("functional core, imperative shell").
 
 Each step is summarized in the [delivery README](deliverable4/README.md), and the current decisions are in [intent.md](deliverable4/interaction5/intent.md).
 
@@ -39,4 +39,4 @@ The full step-by-step reasoning of the earlier deliveries is in the [`delivery1`
 
 The shared terms and naming rules are in [vocabulary.md](vocabulary.md).
 
-The rules the AI agent works under are in [CLAUDE.md](CLAUDE.md).
+A delivery is published on the `develop` branch, where the implementation follows it, and reaches `main` when a client plays it. The rules the AI agent works under, the git flow included, are in [CLAUDE.md](CLAUDE.md).
