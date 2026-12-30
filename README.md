@@ -1,4 +1,4 @@
-# Engine Game Prototype: vibe-pseudocoding
+# Mystery Game Prototype: vibe-pseudocoding
 
 The core of an Engine Game, designed as **language-agnostic pseudocode** by working with an AI agent.
 
@@ -8,7 +8,7 @@ This repository is the companion to a series on the YouTube channel [Regular Nor
 
 ## Delivery 5
 
-This branch is where delivery 5 is developed. It starts from the output of delivery 4, where a client builds any game from the same settings, like Lego blocks, and only `GameSession` holds state ("functional core, imperative shell"). It prepares the Engine for players on different machines, in four steps: random choices that nobody can work out, pausing and saving a game, players who go away, and a log to replay a game. All four are done. A game starts from a secret seed of 256 bits, and a secure generator makes every random choice from it, the same in every language. It can also be paused, or saved as plain data, and later it goes on exactly where it was. When a player goes away, their turns pass or a bot plays for them, until they come back. When the game is over, it can be played again step by step from its log.
+Delivery 5 starts from the output of delivery 4, where a client builds any game from the same settings, like Lego blocks, and only `GameSession` holds state ("functional core, imperative shell"). It prepares the Engine for players on different machines, in four steps: random choices that nobody can work out, pausing and saving a game, players who go away, and a log to replay a game. All four are done. A game starts from a secret seed of 256 bits, and a secure generator makes every random choice from it, the same in every language. It can also be paused, or saved as plain data, and later it goes on exactly where it was. When a player goes away, their turns pass or a bot plays for them, until they come back. When the game is over, it can be played again step by step from its log.
 
 Each step is summarized in the [delivery README](deliverable5/README.md), and the current decisions are in [intent.md](deliverable5/interaction4/intent.md).
 
@@ -34,10 +34,12 @@ Each step is summarized in the [delivery README](deliverable5/README.md), and th
 | `turn`: [`sub-turn`](deliverable5/interaction4/turn/sub-turn-pseudocode.md) | Runs any chained action, one player at a time. Today, the responses to one guess. |
 | [`scale-run`](deliverable5/interaction4/scale-run/scale-run-pseudocode.md) | Only for testing. Plays the same game with many sizes, and reports how each one went. It holds no game rules. |
 
-To see which functions are pure and where the state is at the start of this delivery, see the [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers).
+To check the test cases of this delivery, see the [test case review](https://claude.ai/artifact/UDdg6pVWXq9DDCjybBWFKi).
 
-The full step-by-step reasoning of the earlier deliveries is in the [`delivery1` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery1), the [`delivery2` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery2), the [`delivery3` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery3) and the [`delivery4` branch](https://github.com/RegularNormalDev/engine-game-vibe-pseudocoding/tree/delivery4). To check their test cases, see the test case reviews of [delivery 2](https://claude.ai/artifact/JRxG2WuYJehRM1qNEddtZM), [delivery 3](https://claude.ai/artifact/Nfrc1HYx596RknoB7Pnsof) and [delivery 4](https://claude.ai/artifact/Y7gSQDTuz5ZDyD4noYnh9T).
+To see which functions are pure and where the state is, now and at the start of this delivery, see the [engine purity map](https://claude.ai/artifact/CHFFe3GpRSnx7yfHDdyga9#layers).
+
+The full step-by-step reasoning of the earlier deliveries is in the [`delivery1` branch](https://github.com/RegularNormalDev/mystery-game-prototype/tree/delivery1), the [`delivery2` branch](https://github.com/RegularNormalDev/mystery-game-prototype/tree/delivery2), the [`delivery3` branch](https://github.com/RegularNormalDev/mystery-game-prototype/tree/delivery3) and the [`delivery4` branch](https://github.com/RegularNormalDev/mystery-game-prototype/tree/delivery4). To check their test cases, see the test case reviews of [delivery 2](https://claude.ai/artifact/JRxG2WuYJehRM1qNEddtZM), [delivery 3](https://claude.ai/artifact/Nfrc1HYx596RknoB7Pnsof) and [delivery 4](https://claude.ai/artifact/Y7gSQDTuz5ZDyD4noYnh9T).
 
 The shared terms and naming rules are in [vocabulary.md](vocabulary.md).
 
-The rules the AI agent works under are in [CLAUDE.md](CLAUDE.md).
+A delivery is published on the `develop` branch, where the implementation follows it, and reaches `main` when a client plays it. The rules the AI agent works under, the git flow included, are in [CLAUDE.md](CLAUDE.md).

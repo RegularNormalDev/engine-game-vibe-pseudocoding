@@ -72,6 +72,24 @@ This file is how the project remembers what was prioritized and how the system w
 - Ask the user when a domain rule is ambiguous instead of guessing.
 - When a language is later chosen for implementation, the pseudocode is the source of truth. Changes go into the pseudocode first.
 
+## Git flow
+
+- `main` holds the released deliveries. `develop` holds the published ones, which the engine follows. Never commit directly to either.
+- Make a delivery on a branch `deliveryN` from `develop`. When it is finished, open a pull request into `develop`: merging it publishes the delivery. Keep the `deliveryN` branches, because the README links to them.
+- Any other change goes on a branch `docs/<name>` or `bugfix/<name>`, with a pull request into `develop`.
+- The user merges every pull request, always with a merge commit. The engine records the exact commit it follows, and a squash or a rebase would replace that commit.
+- **Release**, only when the user asks, after the client plays the delivery with success. Release the commit that the engine records, not the latest `develop`, which may already have the next delivery. Make a branch `release/0.0.N` at that commit and open a pull request into `main`. After it is merged, tag the merge commit `v0.0.N` and create the GitHub release.
+
+### Loopholes
+
+A loophole is a rule that is missing, ambiguous or contradictory, found while the engine or a client is built.
+
+1. The agent that finds it stops and opens an issue here with the label `loophole`: the module, the test case or rule, and what is unclear. It does not decide the rule.
+2. The user decides.
+3. The fix is one more interaction of the same delivery. A finished interaction never changes.
+4. Make its branch, `bugfix/<name>`, from the commit that the engine records, so that it does not bring the next delivery with it. Open a pull request into `develop` that names the issue, and close the issue after the merge.
+5. If the next delivery already started, bring the decision into it as an interaction too.
+
 ## Vocabulary
 
 `vocabulary.md`, at the root, holds the shared terms and naming rules of the engine. Read it before naming anything. Add or change a term there before using it in pseudocode.
